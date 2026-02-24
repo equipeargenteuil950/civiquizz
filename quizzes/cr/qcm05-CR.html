@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QCM (CR) – Vivre dans la société française</title>
+  <style>
+    :root { --radius: 14px; --pad: 16px; --max: 920px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#f6f7fb; color:#111; }
+    header { background:#0b3d91; color:#fff; padding: 18px; }
+    header .wrap, main .wrap { max-width: var(--max); margin: 0 auto; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; opacity:.9; font-size: 14px; }
+    main { padding: 18px; }
+    .card { background:#fff; border-radius: var(--radius); padding: var(--pad); box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .row { display:flex; gap: 12px; flex-wrap: wrap; align-items:center; }
+    .spacer { flex: 1; }
+    .pill { font-size: 12px; background:#eef2ff; padding: 6px 10px; border-radius: 999px; }
+    .progress { height: 10px; background:#e9ecf5; border-radius: 999px; overflow:hidden; }
+    .progress > div { height: 100%; width: 0%; background:#2b6cb0; transition: width .25s ease; }
+    h2 { font-size: 18px; margin: 10px 0 10px; }
+    .question { font-size: 16px; margin: 8px 0 14px; }
+    .answers { display: grid; gap: 10px; }
+    label.answer {
+      display:flex; gap: 10px; align-items:flex-start;
+      border: 1px solid #e6e8f0; border-radius: 12px; padding: 10px 12px; cursor:pointer;
+      transition: transform .05s ease, border-color .15s ease, background .15s ease;
+      background: #fff;
+    }
+    label.answer:hover { border-color:#c7d2fe; background:#f8fafc; }
+    input[type="radio"] { margin-top: 2px; }
+    .btn {
+      border: 0; background:#111827; color:#fff; padding: 10px 14px; border-radius: 12px;
+      cursor:pointer; font-weight: 600;
+    }
+    .btn.secondary { background:#e5e7eb; color:#111; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .feedback {
+      margin-top: 14px; border-radius: 12px; padding: 12px;
+      border: 1px solid #e6e8f0; background:#fafafa; display:none;
+    }
+    .feedback.good { border-color:#86efac; background:#f0fdf4; }
+    .feedback.bad { border-color:#fca5a5; background:#fef2f2; }
+    .feedback .title { font-weight: 800; margin-bottom: 6px; }
+    .explain { margin: 0; line-height: 1.4; }
+    .small { font-size: 12px; color:#4b5563; }
+    .summary { display:none; }
+    .summary h2 { margin-top: 0; }
+    .list { margin: 10px 0 0; padding: 0; list-style:none; display:grid; gap:10px; }
+    .item { border: 1px solid #e6e8f0; border-radius: 12px; padding: 10px 12px; background:#fff; }
+    .item .meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge { font-size: 12px; padding: 4px 8px; border-radius:999px; background:#eef2ff; }
+    .badge.ok { background:#dcfce7; }
+    .badge.ko { background:#fee2e2; }
+    footer { padding: 18px; text-align:center; color:#6b7280; font-size: 12px; }
+    code.kbd { background:#111827; color:#fff; padding: 2px 6px; border-radius: 6px; }
+  
+    /* --- UI "jeu" : 2 colonnes + badge A/B/C/D --- */
+    @media (min-width: 820px){
+      .answers{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .answers{ grid-template-columns: 1fr; }
+    .optkey{
+      display:inline-flex; align-items:center; justify-content:center;
+      width: 28px; height: 28px; min-width:28px;
+      border-radius: 999px;
+      background:#111827; color:#fff;
+      font-weight:800; font-size:12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.10);
+      margin-top: 1px;
+    }
+    label.answer{ align-items:center; }
+    label.answer span:last-child{ min-width:0; } /* évite les débordements */
+    
+
+    /* ✅ Style “jeu” + sélection très visible + 2 colonnes sur écran large */
+    .answers { display:grid; gap: 12px; }
+    @media (min-width: 920px){ .answers { grid-template-columns: 1fr 1fr; } }
+    label.answer { position: relative; }
+    label.answer.selected { border-color:#60a5fa; background:#eff6ff; box-shadow: 0 0 0 3px rgba(96,165,250,.22) inset; }
+    label.answer.correct  { border-color:#22c55e; background:#ecfdf5; }
+    label.answer.wrong    { border-color:#ef4444; background:#fef2f2; }
+    label.answer.selected .optkey { background:#60a5fa; color:#fff; border-color: transparent; }
+    label.answer.correct  .optkey { background:#22c55e; color:#fff; border-color: transparent; }
+    label.answer.wrong    .optkey { background:#ef4444; color:#fff; border-color: transparent; }
+
+</style>
+</head>
+<body>
+  <div style="background:#0b3d91;color:#fff;padding:10px 14px;">
+    <div style="max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <strong style="font-size:13px;">CiviQuiz</strong>
+      <span style="opacity:.9;font-size:13px;">• CR • Vivre en France</span>
+      <span style="flex:1;"></span>
+      <a href="../../cr/index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">← Modules</a>
+      <a href="../../index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">Accueil</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <h1>QCM (CR) – Vivre dans la société française</h1>
+      <p>Interactif • 35 questions • Correction + explications • Réponses mélangées (au démarrage)</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card" id="quizCard">
+        <div class="row">
+          <span class="pill" id="counter">Question 1</span>
+          <span class="pill" id="scoreLive">Score : 0</span>
+          <div class="spacer"></div>
+          <button class="btn secondary" id="resetTopBtn" type="button">Remettre à zéro</button>
+          <button class="btn secondary" id="moduleTopBtn" type="button">Modules</button>
+          <button class="btn secondary" id="homeTopBtn" type="button">Accueil</button>
+          <span class="small">Astuce : valide puis passe à la suivante</span>
+        </div>
+
+        <div style="margin-top:12px" class="progress" aria-label="Progression">
+          <div id="bar"></div>
+        </div>
+
+        <h2>Question</h2>
+        <div class="question" id="questionText"></div>
+
+        <form id="answersForm" class="answers"></form>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+          <div class="spacer"></div>
+          <button class="btn" id="checkBtn" type="button" disabled>Valider</button>
+          <button class="btn secondary" id="nextBtn" type="button" disabled>Suivant →</button>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite">
+          <div class="title" id="feedbackTitle"></div>
+          <p class="explain" id="feedbackExplain"></p>
+          <p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="card summary" id="summaryCard" style="margin-top:16px">
+        <h2>Résultat</h2>
+        <p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+        <div class="row">
+          <button class="btn" id="restartBtn" type="button">Recommencer</button>
+          <button class="btn secondary" id="resetBtn" type="button">Remettre le QCM à zéro</button>
+          <button class="btn secondary" id="moduleBtn" type="button">Retour modules</button>
+          <button class="btn secondary" id="homeBtn" type="button">Accueil</button>
+          <button class="btn secondary" id="reviewBtn" type="button">Revoir les réponses</button>
+        </div>
+        <ul class="list" id="reviewList" style="display:none"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Fichier autonome : enregistre en <code class="kbd">qcm.html</code> puis ouvre-le dans ton navigateur.
+  </footer>
+
+<script>
+  
+  const CIVIQUIZ_LEVEL = "cr";
+  const CIVIQUIZ_MODULE = "vivre";
+  const CIVIQUIZ_MODULE_TITLE = "Vivre en France";
+function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const LETTERS = ["A","B","C","D"];
+
+  // ---------- V3: SFX + badge toast ----------
+  function cqBeep(freq=660, dur=0.08, vol=0.06){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      const ctx = cqBeep._ctx || (cqBeep._ctx = new AC());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value=freq; g.gain.value=vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }catch(e){}
+  }
+  function cqSfx(type){
+    if(type==='correct'){ cqBeep(740,0.07,0.06); try{navigator.vibrate && navigator.vibrate(18);}catch(e){} }
+    if(type==='wrong'){ cqBeep(220,0.10,0.05); try{navigator.vibrate && navigator.vibrate([22,18,22]);}catch(e){} }
+    if(type==='badge'){ cqBeep(880,0.06,0.06); setTimeout(()=>cqBeep(990,0.06,0.05),70); try{navigator.vibrate && navigator.vibrate([12,18,12,18,12]);}catch(e){} }
+  }
+  function cqToast(title, sub, ico='🏆'){
+    let host = document.querySelector('.toast-stack');
+    if(!host){
+      host = document.createElement('div');
+      host.className='toast-stack';
+      host.style.cssText='position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;';
+      document.body.appendChild(host);
+    }
+    const el=document.createElement('div');
+    el.className='toast badge';
+    el.style.cssText='width:min(360px,calc(100vw - 32px));background:linear-gradient(135deg,#111827,#0b3d91);color:#fff;border-radius:16px;padding:12px 12px;box-shadow:0 18px 60px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;';
+    el.innerHTML = `<div style="font-size:20px;line-height:1;margin-top:2px">${ico}</div><div><p style="font-weight:900;font-size:14px;margin:0">${title}</p>${sub?`<p style="opacity:.85;font-size:12px;margin:2px 0 0;line-height:1.2">${sub}</p>`:''}</div><span style="margin-left:auto;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800">+1</span>`;
+    host.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(-6px)'; el.style.transition='all .18s ease'; }, 3200);
+    setTimeout(()=>{ el.remove(); }, 3500);
+  }
+  const CQ_BADGE_INFO = {
+    first_play:{ico:'🎉',title:'Premier pas',desc:'Terminer un quiz (module) ou un examen'},
+    streak_3:{ico:'🔥',title:'Série 3 jours',desc:'Jouer 3 jours d’affilée'},
+    streak_10:{ico:'🔥',title:'Série 10 jours',desc:'Jouer 10 jours d’affilée'},
+    xp_200:{ico:'⭐',title:'200 XP',desc:'Atteindre 200 XP'},
+    xp_500:{ico:'⭐',title:'500 XP',desc:'Atteindre 500 XP'},
+    xp_1000:{ico:'⭐',title:'1000 XP',desc:'Atteindre 1000 XP'},
+    modules_5_perfect:{ico:'💎',title:'5 modules parfaits',desc:'Obtenir 100% sur les 5 modules d’un niveau'}
+  };
+  function cqAwardLocal(store, code){
+    store.badges = store.badges || {};
+    if(store.badges[code]) return false;
+    store.badges[code] = { at: Date.now() };
+    const info = CQ_BADGE_INFO[code];
+    if(info){
+      cqSfx('badge');
+      cqToast('Trophée débloqué : ' + info.title, info.desc, info.ico);
+    }
+    return true;
+  }
+  function cqUpdateBadgesLocal(store){
+    cqAwardLocal(store,'first_play');
+    if((store.streak||0) >= 3) cqAwardLocal(store,'streak_3');
+    if((store.streak||0) >= 10) cqAwardLocal(store,'streak_10');
+    if((store.xp||0) >= 200) cqAwardLocal(store,'xp_200');
+    if((store.xp||0) >= 500) cqAwardLocal(store,'xp_500');
+    if((store.xp||0) >= 1000) cqAwardLocal(store,'xp_1000');
+  }
+
+
+  // ✅ Vivre dans la société française (réponses + explications)
+  // Objectif : choix un peu plus "difficiles" (distracteurs plausibles)
+  const QUESTIONS = [
+
+    { q:"Quel mariage est reconnu par l'État ?",
+      answers:[
+        {text:"Le mariage civil célébré à la mairie", correct:true},
+        {text:"Le mariage religieux célébré dans un lieu de culte", correct:false},
+        {text:"Le mariage coutumier sans acte officiel", correct:false},
+        {text:"Mariage polygame", correct:false},
+      ],
+      explain:"En France, seul le mariage civil est reconnu juridiquement. Une cérémonie religieuse peut exister, mais elle ne remplace pas le mariage civil."
+    },
+
+    { q:"Auprès de quelle institution les parents peuvent-ils inscrire leur enfant à l'école publique ?",
+      answers:[
+        {text:"La mairie (pour l'école maternelle/élémentaire du secteur)", correct:true},
+        {text:"La préfecture", correct:false},
+        {text:"Le commissariat", correct:false},
+        {text:"Le Conseil constitutionnel", correct:false},
+      ],
+      explain:"Pour l’école publique (maternelle/élémentaire), l’inscription administrative se fait généralement en mairie."
+    },
+
+    { q:"En cas de divorce, qui exerce l'autorité parentale ?",
+      answers:[
+        {text:"En principe, les deux parents (sauf décision contraire du juge)", correct:true},
+        {text:"Toujours la mère", correct:false},
+        {text:"Toujours le père", correct:false},
+        {text:"Uniquement le parent chez qui l’enfant habite", correct:false},
+      ],
+      explain:"Après un divorce, l’autorité parentale est en général exercée conjointement, sauf si un juge décide autrement."
+    },
+
+    { q:"Quelle aide permet aux personnes qui ont des difficultés financières d'avoir un avocat ?",
+      answers:[
+        {text:"L’aide juridictionnelle", correct:true},
+        {text:"L’allocation logement", correct:false},
+        {text:"Le RSA", correct:false},
+        {text:"La carte Vitale", correct:false},
+      ],
+      explain:"L’aide juridictionnelle permet une prise en charge totale ou partielle des frais de justice (dont l’avocat) selon les ressources."
+    },
+
+    { q:"Où faut-il déclarer la naissance d'un enfant ?",
+      answers:[
+        {text:"À la mairie du lieu de naissance", correct:true},
+        {text:"À la préfecture du domicile", correct:false},
+        {text:"À l’hôpital uniquement", correct:false},
+        {text:"Au tribunal judiciaire", correct:false},
+      ],
+      explain:"La déclaration de naissance se fait à la mairie du lieu de naissance (souvent via l’hôpital, mais l’acte est établi en mairie)."
+    },
+
+    { q:"Quelle est l'une des conditions pour passer l'examen du permis de conduire ?",
+      answers:[
+        {text:"Avoir l’âge requis et réussir l’épreuve théorique (code)", correct:true},
+        {text:"Avoir déjà conduit seul sur route", correct:false},
+        {text:"Être propriétaire d’un véhicule", correct:false},
+        {text:"Avoir un emploi", correct:false},
+      ],
+      explain:"Pour passer le permis, il faut notamment l’âge requis et valider le code (conditions variables selon parcours)."
+    },
+
+    { q:"Un bail locatif est valide s'il est :",
+      answers:[
+        {text:"Écrit et signé par le bailleur et le locataire", correct:true},
+        {text:"Seulement oral, si les deux sont d’accord", correct:false},
+        {text:"Signé uniquement par le locataire", correct:false},
+        {text:"Validé uniquement par la banque", correct:false},
+      ],
+      explain:"Un bail d’habitation doit être établi par écrit et signé par les deux parties."
+    },
+
+    { q:"Où peut-on déposer un lave-vaisselle cassé ?",
+      answers:[
+        {text:"À la déchèterie (ou via un service d’encombrants)", correct:true},
+        {text:"Dans la poubelle jaune (recyclage)", correct:false},
+        {text:"Sur le trottoir n’importe quand", correct:false},
+        {text:"Dans la poubelle de verre", correct:false},
+      ],
+      explain:"Les gros appareils électroménagers se déposent en déchèterie ou via des services d’encombrants/collectes adaptées."
+    },
+
+    { q:"Quel numéro d'urgence permet d'appeler la police ?",
+      answers:[
+        {text:"17", correct:true},
+        {text:"15", correct:false},
+        {text:"18", correct:false},
+        {text:"114", correct:false},
+      ],
+      explain:"En France : 17 = police/gendarmerie. (15 = SAMU, 18 = pompiers, 112 = numéro européen)."
+    },
+
+    { q:"Concernant l'accès aux soins, quelle proposition est correcte ?",
+      answers:[
+        {text:"En urgence, on peut être soigné même sans avancer immédiatement tous les frais", correct:true},
+        {text:"Sans assurance maladie, on n’a jamais accès aux soins", correct:false},
+        {text:"Seules les personnes françaises peuvent consulter un médecin", correct:false},
+        {text:"Les soins sont interdits sans carte bancaire", correct:false},
+      ],
+      explain:"L’accès aux soins existe, et l’urgence médicale ne dépend pas de la nationalité. L’Assurance maladie facilite la prise en charge."
+    },
+
+    { q:"À qui est accessible la contraception ?",
+      answers:[
+        {text:"À toutes et tous, y compris aux mineurs", correct:true},
+        {text:"Uniquement aux personnes mariées", correct:false},
+        {text:"Uniquement aux majeurs", correct:false},
+        {text:"Uniquement avec l’accord des parents", correct:false},
+      ],
+      explain:"La contraception est accessible aux femmes et aux hommes, et peut être obtenue par des mineurs (avec dispositifs de confidentialité)."
+    },
+
+    { q:"Qu’est-ce que le principe de confidentialité dans le domaine de la santé ?",
+      answers:[
+        {text:"Le secret médical : les informations ne sont pas divulguées sans accord", correct:true},
+        {text:"Le médecin peut tout raconter à l’employeur", correct:false},
+        {text:"Les données de santé sont publiques", correct:false},
+        {text:"Le secret médical ne concerne que les mineurs", correct:false},
+      ],
+      explain:"La confidentialité correspond au secret médical : les professionnels de santé protègent les informations du patient."
+    },
+
+    { q:"L'inscription à l'Assurance maladie est :",
+      answers:[
+        {text:"Une démarche nécessaire pour être remboursé des soins", correct:true},
+        {text:"Réservée uniquement aux salariés", correct:false},
+        {text:"Inutile si on a un médecin traitant", correct:false},
+        {text:"Un document qui remplace le permis de conduire", correct:false},
+      ],
+      explain:"Être affilié/inscrit permet l’ouverture des droits et les remboursements (carte Vitale, etc.)."
+    },
+
+    { q:"Qui peut demander un congé parental d'éducation ?",
+      answers:[
+        {text:"Le père ou la mère, s’il remplit les conditions (salarié, enfant, etc.)", correct:true},
+        {text:"Uniquement la mère", correct:false},
+        {text:"Uniquement le parent au chômage", correct:false},
+        {text:"Uniquement les fonctionnaires", correct:false},
+      ],
+      explain:"Le congé parental peut être demandé par l’un ou l’autre parent, sous conditions prévues par le droit du travail."
+    },
+
+    { q:"Quelles sont les affaires traitées par le conseil de prud'hommes ?",
+      answers:[
+        {text:"Les conflits individuels entre salarié et employeur liés au contrat de travail", correct:true},
+        {text:"Les divorces", correct:false},
+        {text:"Les vols et agressions", correct:false},
+        {text:"Les litiges entre deux communes", correct:false},
+      ],
+      explain:"Le conseil de prud’hommes règle les litiges individuels du travail (salaires, licenciement, harcèlement, etc.)."
+    },
+
+    { q:"Travailler sans être déclaré est :",
+      answers:[
+        {text:"Illégal (travail dissimulé)", correct:true},
+        {text:"Autorisé si c’est quelques heures", correct:false},
+        {text:"Obligatoire pour les étudiants", correct:false},
+        {text:"Toujours toléré", correct:false},
+      ],
+      explain:"Travailler « au noir » est illégal et expose à des sanctions (pour l’employeur et parfois pour le salarié)."
+    },
+
+    { q:"Lorsqu'un employeur veut qu'un salarié travaille plus longtemps que la durée prévue dans le contrat de travail :",
+      answers:[
+        {text:"Cela doit respecter la loi (heures supplémentaires/complémentaires, limites, rémunération)", correct:true},
+        {text:"Le salarié n’a pas le droit de refuser, quoi qu’il arrive", correct:false},
+        {text:"C’est possible uniquement sans paiement", correct:false},
+        {text:"C’est toujours interdit", correct:false},
+      ],
+      explain:"Le temps de travail est encadré : l’employeur doit respecter les règles et rémunérer/compense selon la situation."
+    },
+
+    { q:"Quelle est la mission de France Travail ?",
+      answers:[
+        {text:"Accompagner les demandeurs d’emploi et aider au retour à l’emploi", correct:true},
+        {text:"Délivrer les cartes d’identité", correct:false},
+        {text:"Rendre la justice", correct:false},
+        {text:"Organiser les élections", correct:false},
+      ],
+      explain:"France Travail (ex-Pôle emploi) accompagne, oriente et propose des services liés à l’emploi."
+    },
+
+    { q:"Dans une entreprise, le droit syndical permet :",
+      answers:[
+        {text:"De créer/adhérer à un syndicat et défendre collectivement les salariés", correct:true},
+        {text:"D’imposer un candidat politique", correct:false},
+        {text:"De licencier sans motif", correct:false},
+        {text:"De remplacer le règlement intérieur", correct:false},
+      ],
+      explain:"Le droit syndical permet l’organisation et la représentation des salariés (défense des droits, négociation, etc.)."
+    },
+
+    { q:"Dans une entreprise, le droit de grève autorise :",
+      answers:[
+        {text:"Un arrêt collectif du travail pour revendiquer, dans le cadre légal", correct:true},
+        {text:"La dégradation des locaux", correct:false},
+        {text:"L’absence individuelle sans prévenir", correct:false},
+        {text:"Le licenciement automatique des grévistes", correct:false},
+      ],
+      explain:"Le droit de grève est un droit constitutionnel : arrêt collectif du travail, sans violences ni dégradations."
+    },
+
+    { q:"Quelles sont les conditions pour toucher les allocations chômage ?",
+      answers:[
+        {text:"Avoir suffisamment travaillé, perdre son emploi involontairement, s’inscrire et chercher un emploi", correct:true},
+        {text:"Être propriétaire de son logement", correct:false},
+        {text:"Avoir un enfant à charge uniquement", correct:false},
+        {text:"Être étudiant", correct:false},
+      ],
+      explain:"L’indemnisation chômage dépend notamment d’une activité antérieure, de la situation de perte d’emploi et de l’inscription."
+    },
+
+    { q:"Qu'est-ce que l'école maternelle ?",
+      answers:[
+        {text:"L’école pour les enfants avant l’élémentaire (en général 3 à 6 ans)", correct:true},
+        {text:"L’école obligatoire à partir de 11 ans", correct:false},
+        {text:"Une école réservée aux garçons", correct:false},
+        {text:"Un diplôme de fin de collège", correct:false},
+      ],
+      explain:"L’école maternelle accueille les enfants avant l’école élémentaire, dans le cadre de l’éducation nationale."
+    },
+
+    { q:"Comment s'appelle le diplôme passé par les élèves à la fin du collège ?",
+      answers:[
+        {text:"Le diplôme national du brevet (DNB)", correct:true},
+        {text:"Le baccalauréat", correct:false},
+        {text:"Le CAP", correct:false},
+        {text:"Le master", correct:false},
+      ],
+      explain:"Le diplôme de fin de collège est le DNB (souvent appelé « brevet »)."
+    },
+
+    { q:"Les parents d'élève ont le droit de :",
+      answers:[
+        {text:"Participer à la vie scolaire (réunions, représentants, échanges avec l’équipe éducative)", correct:true},
+        {text:"Modifier les notes de leur enfant", correct:false},
+        {text:"Imposer un programme différent", correct:false},
+        {text:"Entrer en classe pendant les cours sans autorisation", correct:false},
+      ],
+      explain:"Les parents peuvent suivre la scolarité, rencontrer les enseignants et élire des représentants, dans le respect du cadre scolaire."
+    },
+
+    { q:"Qui peut manger à la cantine scolaire ?",
+      answers:[
+        {text:"Les élèves inscrits à l’école (selon l’organisation de la commune/établissement)", correct:true},
+        {text:"Uniquement les enseignants", correct:false},
+        {text:"Toute personne du quartier", correct:false},
+        {text:"Uniquement les familles nombreuses", correct:false},
+      ],
+      explain:"La cantine scolaire est un service destiné aux élèves (modalités gérées par la commune/établissement)."
+    },
+
+    { q:"À quel âge commence l'instruction obligatoire des enfants ?",
+      answers:[
+        {text:"3 ans", correct:true},
+        {text:"2 ans", correct:false},
+        {text:"6 ans", correct:false},
+        {text:"10 ans", correct:false},
+      ],
+      explain:"En France, l’instruction est obligatoire à partir de 3 ans (et jusqu’à 16 ans)."
+    },
+
+    { q:"Quel est l'âge de la majorité ?",
+      answers:[
+        {text:"18 ans", correct:true},
+        {text:"16 ans", correct:false},
+        {text:"21 ans", correct:false},
+        {text:"25 ans", correct:false},
+      ],
+      explain:"En France, la majorité civile est fixée à 18 ans."
+    },
+
+    { q:"À l'école, il est interdit aux parents de :",
+      answers:[
+        {text:"Menacer, insulter ou perturber le fonctionnement de l’établissement", correct:true},
+        {text:"Demander un rendez-vous à un professeur", correct:false},
+        {text:"Consulter le carnet de liaison", correct:false},
+        {text:"Voter aux élections des représentants", correct:false},
+      ],
+      explain:"Les parents ont des droits, mais doivent respecter les personnels et le cadre scolaire (pas de violences, menaces, perturbations)."
+    },
+
+    { q:"Quel motif d'absence est accepté par l'école ?",
+      answers:[
+        {text:"La maladie (avec justification)", correct:true},
+        {text:"« Je n’avais pas envie »", correct:false},
+        {text:"Partir en vacances hors période sans raison", correct:false},
+        {text:"Rester à la maison pour jouer", correct:false},
+      ],
+      explain:"Une absence doit être justifiée. La maladie est un motif généralement accepté."
+    },
+
+    { q:"Des parents ne respectent pas l'obligation d'instruction pour leurs enfants. Quelle sanction maximale risquent-ils ?",
+      answers:[
+        {text:"Des sanctions prévues par la loi (pouvant aller jusqu’à une peine d’amende et/ou de prison selon les cas)", correct:true},
+        {text:"Aucune sanction possible", correct:false},
+        {text:"Uniquement un avertissement verbal", correct:false},
+        {text:"La perte automatique de la nationalité", correct:false},
+      ],
+      explain:"L’obligation d’instruction est légale : des sanctions peuvent être prévues selon la situation (amendes, voire peines pénales)."
+    },
+
+    { q:"Quand ont lieu les vacances scolaires de Noël ?",
+      answers:[
+        {text:"Fin décembre, pour environ deux semaines (dates selon la zone)", correct:true},
+        {text:"Uniquement en janvier", correct:false},
+        {text:"Toujours du 1er au 7 décembre", correct:false},
+        {text:"Elles n’existent pas", correct:false},
+      ],
+      explain:"Les vacances de Noël se situent généralement fin décembre et durent environ deux semaines, avec dates fixées par le calendrier scolaire."
+    },
+
+    { q:"En cas de divorce, qui exerce l'autorité parentale ?",
+      answers:[
+        {text:"En principe, les deux parents (sauf décision du juge)", correct:true},
+        {text:"Uniquement le parent qui paie la pension", correct:false},
+        {text:"Uniquement le parent qui a le logement", correct:false},
+        {text:"Uniquement les grands-parents", correct:false},
+      ],
+      explain:"Même en cas de séparation, l’autorité parentale reste le plus souvent conjointe."
+    },
+
+    { q:"Dans une entreprise, le droit de grève autorise :",
+      answers:[
+        {text:"Un arrêt collectif du travail pour défendre des revendications professionnelles", correct:true},
+        {text:"Le blocage violent des accès", correct:false},
+        {text:"Le refus définitif de travailler sans conséquence", correct:false},
+        {text:"La suppression du contrat de travail par l’employeur sans procédure", correct:false},
+      ],
+      explain:"Le droit de grève protège l’arrêt collectif du travail, mais n’autorise ni violence ni dégradations."
+    },
+
+    { q:"Concernant l'accès aux soins, quelle proposition est correcte ?",
+      answers:[
+        {text:"On peut consulter un médecin, et l’Assurance maladie rembourse selon les règles", correct:true},
+        {text:"Les soins sont gratuits sans aucune condition", correct:false},
+        {text:"Seuls les salariés ont accès aux médecins", correct:false},
+        {text:"On ne peut être soigné qu’à l’hôpital", correct:false},
+      ],
+      explain:"L’accès aux soins est possible, mais la prise en charge dépend des droits ouverts (Assurance maladie, mutuelle, etc.)."
+    },
+
+    { q:"À l'école, un enfant en situation de handicap :",
+      answers:[
+        {text:"A le droit d’être scolarisé avec des aménagements si nécessaire", correct:true},
+        {text:"Doit obligatoirement quitter l’école ordinaire", correct:false},
+        {text:"Ne peut pas aller à la cantine", correct:false},
+        {text:"N’a pas le droit aux aides humaines", correct:false},
+      ],
+      explain:"L’école inclusive prévoit la scolarisation des enfants en situation de handicap, avec des adaptations (PPS, AESH, aménagements)."
+    },
+
+  ];
+
+  // ✅ Mélange global des réponses au démarrage (stable pendant la tentative)
+  function buildAllShuffles() {
+    return QUESTIONS.map(q => shuffle(q.answers));
+  }
+
+  const state = {
+    i: 0,
+    selected: Array(QUESTIONS.length).fill(null),
+    checked: Array(QUESTIONS.length).fill(false),
+    shuffledAnswers: buildAllShuffles(),
+  };
+
+  const el = {
+    counter: document.getElementById("counter"),
+    scoreLive: document.getElementById("scoreLive"),
+    bar: document.getElementById("bar"),
+    questionText: document.getElementById("questionText"),
+    answersForm: document.getElementById("answersForm"),
+    prevBtn: document.getElementById("prevBtn"),
+    checkBtn: document.getElementById("checkBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    feedback: document.getElementById("feedback"),
+    feedbackTitle: document.getElementById("feedbackTitle"),
+    feedbackExplain: document.getElementById("feedbackExplain"),
+    feedbackMore: document.getElementById("feedbackMore"),
+    summaryCard: document.getElementById("summaryCard"),
+    finalScore: document.getElementById("finalScore"),
+    restartBtn: document.getElementById("restartBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    resetTopBtn: document.getElementById("resetTopBtn"),
+    reviewBtn: document.getElementById("reviewBtn"),
+    reviewList: document.getElementById("reviewList")
+  };
+
+  function ensureShuffled(idx) { return state.shuffledAnswers[idx]; }
+
+  function isCorrect(idx) {
+    const shuffled = ensureShuffled(idx);
+    const chosen = state.selected[idx];
+    if (chosen === null) return false;
+    return shuffled[chosen]?.correct === true;
+  }
+
+  function score() {
+    let s = 0;
+    for (let k = 0; k < QUESTIONS.length; k++) {
+      if (state.checked[k] && isCorrect(k)) s++;
+    }
+    return s;
+  }
+
+  function correctIndex(idx) {
+    const shuffled = ensureShuffled(idx);
+    return shuffled.findIndex(a => a.correct);
+  }
+
+  
+  function applyAnswerClasses(idx){
+    const labels = [...el.answersForm.querySelectorAll("label.answer")];
+    const chosen = state.selected[idx];
+    const checked = state.checked[idx];
+    const cIdx = correctIndex(idx);
+
+    labels.forEach((lab, optIndex) => {
+      lab.classList.remove("selected","correct","wrong");
+      if (!checked && chosen === optIndex) lab.classList.add("selected");
+      if (checked){
+        if (optIndex === cIdx) lab.classList.add("correct");
+        if (chosen === optIndex && chosen !== cIdx) lab.classList.add("wrong");
+      }
+    });
+  }
+
+function render() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const shuffled = ensureShuffled(idx);
+
+    el.counter.textContent = `Question ${idx + 1} / ${QUESTIONS.length}`;
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.bar.style.width = `${((idx) / Math.max(1, QUESTIONS.length - 1)) * 100}%`;
+
+    el.questionText.textContent = q.q;
+    el.answersForm.innerHTML = "";
+
+    shuffled.forEach((ans, optIndex) => {
+      const id = `q${idx}_a${optIndex}`;
+
+      const label = document.createElement("label");
+      label.className = "answer";
+      label.setAttribute("for", id);
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "answer";
+      input.id = id;
+      input.value = optIndex;
+      input.checked = (state.selected[idx] === optIndex);
+      input.disabled = state.checked[idx];
+
+      input.addEventListener("change", () => {
+        state.selected[idx] = optIndex;
+        
+        applyAnswerClasses(idx);
+el.checkBtn.disabled = false;
+        el.nextBtn.disabled = true;
+        hideFeedback();
+      });
+
+      const key = document.createElement("span");
+      key.className = "optkey";
+      key.textContent = (LETTERS[optIndex] ?? "").toString();
+
+      const span = document.createElement("span");
+      span.textContent = ans.text;
+
+      label.appendChild(input);
+      label.appendChild(key);
+      label.appendChild(span);
+      el.answersForm.appendChild(label);
+    });
+
+    el.prevBtn.disabled = (idx === 0);
+    el.checkBtn.disabled = (state.selected[idx] === null || state.checked[idx]);
+    el.nextBtn.disabled = !state.checked[idx];
+
+    if (state.checked[idx]) showFeedback();
+    else hideFeedback();
+  }
+
+  function showFeedback() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const chosen = state.selected[idx];
+    const ok = isCorrect(idx);
+    cqSfx(ok ? 'correct' : 'wrong');
+
+    const cIdx = correctIndex(idx);
+    const correctLetter = LETTERS[cIdx] ?? "—";
+    const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+
+    el.feedback.className = "feedback " + (ok ? "good" : "bad");
+    el.feedback.style.display = "block";
+    el.feedbackTitle.textContent = ok ? "✅ Bonne réponse" : "❌ Mauvaise réponse";
+    el.feedbackExplain.textContent = q.explain;
+    el.feedbackMore.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter}`;
+  }
+
+  function hideFeedback() {
+    el.feedback.style.display = "none";
+    el.feedback.className = "feedback";
+    el.feedbackTitle.textContent = "";
+    el.feedbackExplain.textContent = "";
+    el.feedbackMore.textContent = "";
+  }
+
+  function check() {
+    const idx = state.i;
+    if (state.selected[idx] === null) return;
+
+    state.checked[idx] = true;
+    [...el.answersForm.querySelectorAll("input")].forEach(inp => inp.disabled = true);
+
+    
+
+    applyAnswerClasses(idx);
+showFeedback();
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.checkBtn.disabled = true;
+    el.nextBtn.disabled = false;
+
+    if (state.checked.every(Boolean)) showSummary();
+  }
+
+  function next() {
+    if (state.i < QUESTIONS.length - 1) {
+      state.i++;
+      render();
+    } else {
+      showSummary();
+    }
+  }
+
+  function prev() {
+    if (state.i > 0) {
+      state.i--;
+      render();
+    }
+  }
+
+  function showSummary() {
+    const s = score();
+    el.finalScore.textContent = `Score final : ${s} / ${QUESTIONS.length}`;
+    el.summaryCard.style.display = "block";
+    el.summaryCard.classList.remove("summary");
+    el.summaryCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    try { civiquizRecord(score(), QUESTIONS.length); } catch(e) {}
+
+  }
+
+  function restart() {
+    state.i = 0;
+    state.selected.fill(null);
+    state.checked.fill(false);
+    state.shuffledAnswers = buildAllShuffles(); // nouveau mélange au redémarrage
+    el.reviewList.style.display = "none";
+    el.reviewBtn.textContent = "Revoir les réponses";
+    el.summaryCard.style.display = "none";
+    hideFeedback();
+    render();
+  }
+
+  function resetQuiz() {
+    if (!confirm("Remettre le QCM à zéro ? (Toutes les réponses seront effacées)")) return;
+    restart();
+  }
+
+  function toggleReview() {
+    const isHidden = (el.reviewList.style.display === "none");
+    if (!isHidden) {
+      el.reviewList.style.display = "none";
+      el.reviewBtn.textContent = "Revoir les réponses";
+      return;
+    }
+
+    el.reviewList.innerHTML = "";
+    QUESTIONS.forEach((q, idx) => {
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const ok = state.checked[idx] && isCorrect(idx);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ok ? "ok" : "ko");
+      badge.textContent = ok ? "OK" : "À revoir";
+
+      const title = document.createElement("strong");
+      title.textContent = `Q${idx+1}. ${q.q}`;
+
+      meta.appendChild(badge);
+      meta.appendChild(title);
+
+      const chosen = state.selected[idx];
+      const cIdx = correctIndex(idx);
+
+      const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+      const correctLetter = LETTERS[cIdx] ?? "—";
+
+      const p = document.createElement("p");
+      p.style.margin = "8px 0 0";
+      p.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter} — ${q.explain}`;
+
+      li.appendChild(meta);
+      li.appendChild(p);
+      el.reviewList.appendChild(li);
+    });
+
+    el.reviewList.style.display = "grid";
+    el.reviewBtn.textContent = "Masquer la revue";
+  }
+
+  el.checkBtn.addEventListener("click", check);
+  el.nextBtn.addEventListener("click", next);
+  el.prevBtn.addEventListener("click", prev);
+  el.restartBtn.addEventListener("click", restart);
+  el.resetBtn.addEventListener("click", resetQuiz);
+  el.resetTopBtn.addEventListener("click", resetQuiz);
+  el.reviewBtn.addEventListener("click", toggleReview);
+
+  // Navigation rapide
+  document.getElementById("homeTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("homeBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("moduleTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../cr/index.html"; });
+  document.getElementById("moduleBtn")?.addEventListener("click", ()=>{ window.location.href = "../../cr/index.html"; });
+
+  render();
+
+  function _cqTodayKey(){
+    const d=new Date();
+    const yyyy=d.getFullYear(), mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function _cqGetStore(){ try{ return JSON.parse(localStorage.getItem('civiquiz_store')||'{}'); } catch(e){ return {}; } }
+  function _cqSetStore(obj){ localStorage.setItem('civiquiz_store', JSON.stringify(obj)); }
+  function _cqBumpStreak(store){
+    const t=_cqTodayKey();
+    const last=store.lastPlayDate;
+    if(!last){ store.streak=1; store.lastPlayDate=t; return; }
+    if(last===t) return;
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    store.streak = (last===yk) ? (store.streak||1)+1 : 1;
+    store.lastPlayDate=t;
+  }
+  function civiquizRecord(score, total){
+    const store=_cqGetStore();
+    store.xp = store.xp || 0;
+    store[CIVIQUIZ_LEVEL] = store[CIVIQUIZ_LEVEL] || {};
+    const mod = store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] || { attempts:0, bestScore:null, totalQuestions: total };
+    mod.attempts = (mod.attempts||0) + 1;
+    mod.totalQuestions = total;
+    mod.lastScore = score;
+    mod.lastAt = Date.now();
+    if(mod.bestScore==null || score > mod.bestScore) mod.bestScore = score;
+
+    store.xp += 10 + (2 * score);
+    _cqBumpStreak(store);
+    store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] = mod;
+    // V3: badges
+    cqUpdateBadgesLocal(store);
+    _cqSetStore(store);
+  }
+  function civiquizRecordMistakes() {
+    try {
+      const store = _cqGetStore();
+      store.mistakes = store.mistakes || [];
+      const existing = new Set(store.mistakes.map(m => m.id));
+      const now = Date.now();
+
+      for (let k = 0; k < QUESTIONS.length; k++) {
+        if (!state.checked[k]) continue;
+        const shuffled = ensureShuffled(k);
+        const chosen = state.selected[k];
+        const ok = (chosen !== null) && (shuffled[chosen]?.correct === true);
+        if (ok) continue;
+
+        const correct = shuffled.find(a => a.correct)?.text || "";
+        const chosenText = (chosen !== null ? (shuffled[chosen]?.text || "") : "");
+        const id = "CR-vivre-" + String(k+1).padStart(3,'0');
+
+        if (!existing.has(id)) {
+          store.mistakes.unshift({
+            id,
+            level: "CR",
+            module: "vivre",
+            q: QUESTIONS[k].q,
+            correct,
+            chosen: chosenText,
+            explain: QUESTIONS[k].explain || "",
+            at: now
+          });
+          existing.add(id);
+        }
+      }
+
+      store.mistakes = store.mistakes.slice(0, 250);
+      _cqSetStore(store);
+    } catch(e) {
+      console.warn("Mistakes record failed", e);
+    }
+  }
+
+
+  window.addEventListener('load', ()=>{
+    if(location.hash === '#reset'){
+      setTimeout(()=>{
+        try{
+          const btn=document.getElementById('resetTopBtn') || document.getElementById('resetBtn');
+          if(btn) btn.click();
+        }catch(e){}
+      }, 250);
+    }
+  });
+
+</script>
+</body>
+</html>

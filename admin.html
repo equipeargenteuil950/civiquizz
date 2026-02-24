@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CiviQuiz – Admin Test Mode</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">CiviQuiz</a>
+      <nav class="top">
+        <a href="index.html">Accueil</a>
+        <a href="badges.html">Badges</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding:18px 18px 90px">
+    <section class="card">
+      <h1 style="margin:0 0 6px">🧪 Mode test administrateur</h1>
+      <p class="muted" style="margin:0">Outils pour tester rapidement : XP, série, examens, badges et pop-ups “trophée”.</p>
+    </section>
+
+    <section class="grid" style="margin-top:14px">
+      <div class="card">
+        <h2 style="margin-top:0">État</h2>
+        <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+          <div class="kpi"><p class="k">XP</p><p class="v" id="kXp">—</p></div>
+          <div class="kpi"><p class="k">Série</p><p class="v" id="kStreak">—</p></div>
+          <div class="kpi"><p class="k">Badges</p><p class="v" id="kBadges">—</p></div>
+          <div class="kpi"><p class="k">Examens</p><p class="v" id="kExams">—</p></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn" id="btnEnable">Activer Admin</button>
+          <button class="btn secondary" id="btnDisable">Désactiver Admin</button>
+          <button class="btn secondary" id="btnReload">Rafraîchir</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">XP / Série</h2>
+        <div style="display:grid;gap:10px">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input class="input" id="xpAdd" type="number" value="50" min="0" style="width:140px" />
+            <button class="btn" id="btnAddXp">Ajouter XP</button>
+            <button class="btn secondary" id="btnSetXp500">Mettre XP=500</button>
+            <button class="btn secondary" id="btnSetXp1000">Mettre XP=1000</button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input class="input" id="streakSet" type="number" value="3" min="0" style="width:140px" />
+            <button class="btn" id="btnSetStreak">Fixer la série</button>
+            <button class="btn secondary" id="btnSetStreak10">Série=10</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">Examens</h2>
+        <p class="muted" style="margin-top:-4px">Simule un résultat (20 questions par défaut).</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input class="input" id="examScore" type="number" value="18" min="0" style="width:140px" />
+          <input class="input" id="examTotal" type="number" value="20" min="1" style="width:140px" />
+          <button class="btn" id="btnAddExam">Enregistrer</button>
+          <button class="btn secondary" id="btnPerfectExam">Sans faute</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">Badges</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <select class="input" id="badgeSelect" style="min-width:240px"></select>
+          <button class="btn" id="btnUnlock">Débloquer</button>
+          <button class="btn secondary" id="btnToast">Tester pop-up</button>
+          <button class="btn secondary" id="btnToast5">Tester 5 trophées</button>
+        </div>
+        <p class="muted" style="margin:10px 0 0">Astuce : active Admin via <code class="kbd">?admin=1</code> pour afficher le lien Admin dans la navigation.</p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0">Sécurité / reset</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn secondary" id="btnClear">Effacer toutes les données</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" href="index.html">🏠<span>Accueil</span></a>
+    <a class="nav-item" href="badges.html">🏆<span>Badges</span></a>
+    <a class="nav-item active" href="admin.html" data-nav="admin">🧪<span>Admin</span></a>
+  </nav>
+
+  <script src="assets/app.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

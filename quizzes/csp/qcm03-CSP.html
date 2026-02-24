@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QCM (CSP) – Droits et devoirs</title>
+  <style>
+    :root { --radius: 14px; --pad: 16px; --max: 920px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#f6f7fb; color:#111; }
+    header { background:#0b3d91; color:#fff; padding: 18px; }
+    header .wrap, main .wrap { max-width: var(--max); margin: 0 auto; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; opacity:.9; font-size: 14px; }
+    main { padding: 18px; }
+    .card { background:#fff; border-radius: var(--radius); padding: var(--pad); box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .row { display:flex; gap: 12px; flex-wrap: wrap; align-items:center; }
+    .spacer { flex: 1; }
+    .pill { font-size: 12px; background:#eef2ff; padding: 6px 10px; border-radius: 999px; }
+    .progress { height: 10px; background:#e9ecf5; border-radius: 999px; overflow:hidden; }
+    .progress > div { height: 100%; width: 0%; background:#2b6cb0; transition: width .25s ease; }
+    h2 { font-size: 18px; margin: 10px 0 10px; }
+    .question { font-size: 16px; margin: 8px 0 14px; }
+    .answers { display: grid; gap: 10px; }
+    label.answer{
+      display:flex; gap:10px; align-items:flex-start;
+      border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; cursor:pointer;
+      transition: transform .05s ease, border-color .15s ease, background .15s ease;
+      background:#fff;
+    }
+    label.answer:hover { border-color:#c7d2fe; background:#f8fafc; }
+    input[type="radio"]{ margin-top:2px; }
+    .btn{
+      border:0; background:#111827; color:#fff; padding:10px 14px; border-radius:12px;
+      cursor:pointer; font-weight:600;
+    }
+    .btn.secondary{ background:#e5e7eb; color:#111; }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+    .feedback{
+      margin-top:14px; border-radius:12px; padding:12px;
+      border:1px solid #e6e8f0; background:#fafafa; display:none;
+    }
+    .feedback.good{ border-color:#86efac; background:#f0fdf4; }
+    .feedback.bad{ border-color:#fca5a5; background:#fef2f2; }
+    .feedback .title{ font-weight:800; margin-bottom:6px; }
+    .explain{ margin:0; line-height:1.4; }
+    .small{ font-size:12px; color:#4b5563; }
+    .summary{ display:none; }
+    .summary h2{ margin-top:0; }
+    .list{ margin:10px 0 0; padding:0; list-style:none; display:grid; gap:10px; }
+    .item{ border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; background:#fff; }
+    .item .meta{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge{ font-size:12px; padding:4px 8px; border-radius:999px; background:#eef2ff; }
+    .badge.ok{ background:#dcfce7; }
+    .badge.ko{ background:#fee2e2; }
+    footer{ padding:18px; text-align:center; color:#6b7280; font-size:12px; }
+    code.kbd{ background:#111827; color:#fff; padding:2px 6px; border-radius:6px; }
+  
+    /* --- UI "jeu" : 2 colonnes + badge A/B/C/D --- */
+    @media (min-width: 820px){
+      .answers{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .answers{ grid-template-columns: 1fr; }
+    .optkey{
+      display:inline-flex; align-items:center; justify-content:center;
+      width: 28px; height: 28px; min-width:28px;
+      border-radius: 999px;
+      background:#111827; color:#fff;
+      font-weight:800; font-size:12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.10);
+      margin-top: 1px;
+    }
+    label.answer{ align-items:center; }
+    label.answer span:last-child{ min-width:0; } /* évite les débordements */
+    
+
+    /* ✅ Style “jeu” + sélection très visible + 2 colonnes sur écran large */
+    .answers { display:grid; gap: 12px; }
+    @media (min-width: 920px){ .answers { grid-template-columns: 1fr 1fr; } }
+    label.answer { position: relative; }
+    label.answer.selected { border-color:#60a5fa; background:#eff6ff; box-shadow: 0 0 0 3px rgba(96,165,250,.22) inset; }
+    label.answer.correct  { border-color:#22c55e; background:#ecfdf5; }
+    label.answer.wrong    { border-color:#ef4444; background:#fef2f2; }
+    label.answer.selected .optkey { background:#60a5fa; color:#fff; border-color: transparent; }
+    label.answer.correct  .optkey { background:#22c55e; color:#fff; border-color: transparent; }
+    label.answer.wrong    .optkey { background:#ef4444; color:#fff; border-color: transparent; }
+
+</style>
+</head>
+<body>
+  <div style="background:#0b3d91;color:#fff;padding:10px 14px;">
+    <div style="max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <strong style="font-size:13px;">CiviQuiz</strong>
+      <span style="opacity:.9;font-size:13px;">• CSP • Droits & devoirs</span>
+      <span style="flex:1;"></span>
+      <a href="../../csp/index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">← Modules</a>
+      <a href="../../index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">Accueil</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <h1>QCM (CSP) – Droits et devoirs</h1>
+      <p>Interactif • 30 questions • Correction + explications • Réponses mélangées (au démarrage)</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card" id="quizCard">
+        <div class="row">
+          <span class="pill" id="counter">Question 1</span>
+          <span class="pill" id="scoreLive">Score : 0</span>
+          <div class="spacer"></div>
+          <button class="btn secondary" id="resetTopBtn" type="button">Remettre à zéro</button>
+          <button class="btn secondary" id="moduleTopBtn" type="button">Modules</button>
+          <button class="btn secondary" id="homeTopBtn" type="button">Accueil</button>
+          <span class="small">Astuce : valide puis passe à la suivante</span>
+        </div>
+
+        <div style="margin-top:12px" class="progress" aria-label="Progression">
+          <div id="bar"></div>
+        </div>
+
+        <h2>Question</h2>
+        <div class="question" id="questionText"></div>
+
+        <form id="answersForm" class="answers"></form>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+          <div class="spacer"></div>
+          <button class="btn" id="checkBtn" type="button" disabled>Valider</button>
+          <button class="btn secondary" id="nextBtn" type="button" disabled>Suivant →</button>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite">
+          <div class="title" id="feedbackTitle"></div>
+          <p class="explain" id="feedbackExplain"></p>
+          <p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="card summary" id="summaryCard" style="margin-top:16px">
+        <h2>Résultat</h2>
+        <p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+        <div class="row">
+          <button class="btn" id="restartBtn" type="button">Recommencer</button>
+          <button class="btn secondary" id="resetBtn" type="button">Remettre le QCM à zéro</button>
+          <button class="btn secondary" id="moduleBtn" type="button">Retour modules</button>
+          <button class="btn secondary" id="homeBtn" type="button">Accueil</button>
+          <button class="btn secondary" id="reviewBtn" type="button">Revoir les réponses</button>
+        </div>
+        <ul class="list" id="reviewList" style="display:none"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Fichier autonome : enregistre en <code class="kbd">qcm.html</code> puis ouvre-le dans ton navigateur.
+  </footer>
+
+<script>
+  
+  const CIVIQUIZ_LEVEL = "csp";
+  const CIVIQUIZ_MODULE = "droits";
+  const CIVIQUIZ_MODULE_TITLE = "Droits & devoirs";
+function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const LETTERS = ["A","B","C","D"];
+
+  // ---------- V3: SFX + badge toast ----------
+  function cqBeep(freq=660, dur=0.08, vol=0.06){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      const ctx = cqBeep._ctx || (cqBeep._ctx = new AC());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value=freq; g.gain.value=vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }catch(e){}
+  }
+  function cqSfx(type){
+    if(type==='correct'){ cqBeep(740,0.07,0.06); try{navigator.vibrate && navigator.vibrate(18);}catch(e){} }
+    if(type==='wrong'){ cqBeep(220,0.10,0.05); try{navigator.vibrate && navigator.vibrate([22,18,22]);}catch(e){} }
+    if(type==='badge'){ cqBeep(880,0.06,0.06); setTimeout(()=>cqBeep(990,0.06,0.05),70); try{navigator.vibrate && navigator.vibrate([12,18,12,18,12]);}catch(e){} }
+  }
+  function cqToast(title, sub, ico='🏆'){
+    let host = document.querySelector('.toast-stack');
+    if(!host){
+      host = document.createElement('div');
+      host.className='toast-stack';
+      host.style.cssText='position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;';
+      document.body.appendChild(host);
+    }
+    const el=document.createElement('div');
+    el.className='toast badge';
+    el.style.cssText='width:min(360px,calc(100vw - 32px));background:linear-gradient(135deg,#111827,#0b3d91);color:#fff;border-radius:16px;padding:12px 12px;box-shadow:0 18px 60px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;';
+    el.innerHTML = `<div style="font-size:20px;line-height:1;margin-top:2px">${ico}</div><div><p style="font-weight:900;font-size:14px;margin:0">${title}</p>${sub?`<p style="opacity:.85;font-size:12px;margin:2px 0 0;line-height:1.2">${sub}</p>`:''}</div><span style="margin-left:auto;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800">+1</span>`;
+    host.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(-6px)'; el.style.transition='all .18s ease'; }, 3200);
+    setTimeout(()=>{ el.remove(); }, 3500);
+  }
+  const CQ_BADGE_INFO = {
+    first_play:{ico:'🎉',title:'Premier pas',desc:'Terminer un quiz (module) ou un examen'},
+    streak_3:{ico:'🔥',title:'Série 3 jours',desc:'Jouer 3 jours d’affilée'},
+    streak_10:{ico:'🔥',title:'Série 10 jours',desc:'Jouer 10 jours d’affilée'},
+    xp_200:{ico:'⭐',title:'200 XP',desc:'Atteindre 200 XP'},
+    xp_500:{ico:'⭐',title:'500 XP',desc:'Atteindre 500 XP'},
+    xp_1000:{ico:'⭐',title:'1000 XP',desc:'Atteindre 1000 XP'},
+    modules_5_perfect:{ico:'💎',title:'5 modules parfaits',desc:'Obtenir 100% sur les 5 modules d’un niveau'}
+  };
+  function cqAwardLocal(store, code){
+    store.badges = store.badges || {};
+    if(store.badges[code]) return false;
+    store.badges[code] = { at: Date.now() };
+    const info = CQ_BADGE_INFO[code];
+    if(info){
+      cqSfx('badge');
+      cqToast('Trophée débloqué : ' + info.title, info.desc, info.ico);
+    }
+    return true;
+  }
+  function cqUpdateBadgesLocal(store){
+    cqAwardLocal(store,'first_play');
+    if((store.streak||0) >= 3) cqAwardLocal(store,'streak_3');
+    if((store.streak||0) >= 10) cqAwardLocal(store,'streak_10');
+    if((store.xp||0) >= 200) cqAwardLocal(store,'xp_200');
+    if((store.xp||0) >= 500) cqAwardLocal(store,'xp_500');
+    if((store.xp||0) >= 1000) cqAwardLocal(store,'xp_1000');
+  }
+
+
+  const QUESTIONS = [
+    { q:"Comment s’appelle la Constitution actuelle de la France ?",
+      answers:[
+        {text:"La Constitution de la Ve République (1958)", correct:true},
+        {text:"La Constitution de la IVe République (1946)", correct:false},
+        {text:"La Déclaration des droits de l’homme et du citoyen (1789)", correct:false},
+        {text:"Le Code civil (1804)", correct:false},
+      ],
+      explain:"La Constitution actuellement en vigueur est celle de la Ve République, adoptée en 1958."
+    },
+    { q:"Comment s'appelle le texte qui énonce les droits et devoirs des personnes résidant en France ?",
+      answers:[
+        {text:"La Constitution", correct:true},
+        {text:"Le règlement intérieur de la mairie", correct:false},
+        {text:"Une charte associative", correct:false},
+        {text:"Le journal officiel uniquement", correct:false},
+      ],
+      explain:"La Constitution fixe les principes fondamentaux, les droits et libertés, et l’organisation des pouvoirs."
+    },
+    { q:"Concernant les droits individuels, quelle proposition est correcte ?",
+      answers:[
+        {text:"Ils s’exercent dans le respect de la loi et des droits d’autrui", correct:true},
+        {text:"Ils permettent d’ignorer toutes les règles", correct:false},
+        {text:"Ils s’appliquent seulement aux citoyens français", correct:false},
+        {text:"Ils interdisent toute limitation en toutes circonstances", correct:false},
+      ],
+      explain:"Les droits individuels existent, mais sont encadrés : respect de la loi, d’autrui et de l’ordre public."
+    },
+    { q:"De quelle année date la Déclaration des droits de l’homme et du citoyen ?",
+      answers:[
+        {text:"1789", correct:true},
+        {text:"1799", correct:false},
+        {text:"1848", correct:false},
+        {text:"1958", correct:false},
+      ],
+      explain:"La Déclaration des droits de l’homme et du citoyen est adoptée en 1789."
+    },
+    { q:"Lequel de ces droits est un droit fondamental ?",
+      answers:[
+        {text:"La liberté d’expression", correct:true},
+        {text:"Le droit d’imposer ses opinions", correct:false},
+        {text:"Le droit de refuser toutes les lois", correct:false},
+        {text:"Le droit d’insulter sans sanction", correct:false},
+      ],
+      explain:"La liberté d’expression est un droit fondamental, exercé dans le cadre prévu par la loi."
+    },
+    { q:"Parmi ces textes, lequel garantit les droits et libertés en France ?",
+      answers:[
+        {text:"La Constitution (et le bloc de constitutionnalité)", correct:true},
+        {text:"Le Code de la route", correct:false},
+        {text:"Le règlement d’une entreprise", correct:false},
+        {text:"Un contrat de location", correct:false},
+      ],
+      explain:"Les droits et libertés sont garantis au plus haut niveau par la Constitution et les textes de valeur constitutionnelle."
+    },
+    { q:"Qu’est-ce que la liberté d’expression ?",
+      answers:[
+        {text:"Le droit d’exprimer ses idées, dans le respect de la loi", correct:true},
+        {text:"Le droit d’interdire les opinions contraires", correct:false},
+        {text:"Le droit d’insulter publiquement sans conséquence", correct:false},
+        {text:"Le droit de diffuser n’importe quoi sans limite", correct:false},
+      ],
+      explain:"La liberté d’expression est protégée, mais encadrée (injure, diffamation, incitation à la haine…)."
+    },
+    { q:"Quel droit permet à une personne de se défendre devant la justice ?",
+      answers:[
+        {text:"Le droit à un procès équitable / droit à la défense", correct:true},
+        {text:"Le droit de se faire justice soi-même", correct:false},
+        {text:"Le droit d’éviter toute procédure", correct:false},
+        {text:"Le droit d’imposer sa peine", correct:false},
+      ],
+      explain:"Chacun a le droit d’être entendu et défendu devant un tribunal (procès équitable)."
+    },
+    { q:"Quel est le texte fondateur établissant en France les droits et les devoirs de chaque citoyen ?",
+      answers:[
+        {text:"La Déclaration des droits de l’homme et du citoyen (1789)", correct:true},
+        {text:"La Charte de l’environnement", correct:false},
+        {text:"Le Code du travail", correct:false},
+        {text:"Le Code de la route", correct:false},
+      ],
+      explain:"La DDHC de 1789 est un texte fondateur qui affirme des droits et principes essentiels."
+    },
+    { q:"Quel texte a été adopté pendant la Révolution française ?",
+      answers:[
+        {text:"La Déclaration des droits de l’homme et du citoyen", correct:true},
+        {text:"La Constitution de 1958", correct:false},
+        {text:"Le traité de Maastricht", correct:false},
+        {text:"La Charte de l’ONU", correct:false},
+      ],
+      explain:"La DDHC est adoptée pendant la Révolution française (1789)."
+    },
+    { q:"Quelle liberté permet à une personne de ne pas avoir de religion ?",
+      answers:[
+        {text:"La liberté de conscience", correct:true},
+        {text:"La liberté de la presse", correct:false},
+        {text:"La liberté d’entreprendre", correct:false},
+        {text:"La liberté de circulation", correct:false},
+      ],
+      explain:"La liberté de conscience inclut le droit de croire, de ne pas croire, ou de changer de conviction."
+    },
+    { q:"Une femme peut avorter :",
+      answers:[
+        {text:"Selon les conditions prévues par la loi", correct:true},
+        {text:"Uniquement avec l’accord du conjoint", correct:false},
+        {text:"Uniquement à l’étranger", correct:false},
+        {text:"Jamais, c’est interdit", correct:false},
+      ],
+      explain:"L’IVG est autorisée en France selon un cadre légal (délais/conditions définis par la loi)."
+    },
+    { q:"Est-il toujours possible de divorcer ?",
+      answers:[
+        {text:"Oui, le divorce est possible selon des procédures prévues par la loi", correct:true},
+        {text:"Non, jamais", correct:false},
+        {text:"Oui, seulement si l’autre est d’accord", correct:false},
+        {text:"Oui, mais uniquement pour les couples sans enfants", correct:false},
+      ],
+      explain:"Le divorce existe en droit français, avec des procédures encadrées."
+    },
+    { q:"La peine de mort est :",
+      answers:[
+        {text:"Abolie", correct:true},
+        {text:"Autorisé seulement en temps de guerre", correct:false},
+        {text:"Appliquée pour les crimes graves", correct:false},
+        {text:"Décidée par référendum", correct:false},
+      ],
+      explain:"La peine de mort est abolie en France."
+    },
+    { q:"Concernant les limites aux libertés individuelles, quelle proposition est correcte ?",
+      answers:[
+        {text:"Elles peuvent être limitées pour protéger l’ordre public et les droits d’autrui", correct:true},
+        {text:"Elles ne peuvent jamais être limitées", correct:false},
+        {text:"Elles dépendent uniquement de l’opinion personnelle", correct:false},
+        {text:"Elles s’appliquent uniquement aux mineurs", correct:false},
+      ],
+      explain:"Les libertés peuvent être encadrées par la loi pour protéger la sécurité, l’ordre public et autrui."
+    },
+    { q:"En France, est-ce légal d'être marié à plusieurs personnes en même temps ?",
+      answers:[
+        {text:"Non, la polygamie n’est pas reconnue", correct:true},
+        {text:"Oui, si tout le monde est d’accord", correct:false},
+        {text:"Oui, uniquement religieusement", correct:false},
+        {text:"Oui, si c’est déclaré en mairie", correct:false},
+      ],
+      explain:"Le droit français ne reconnaît pas le mariage avec plusieurs personnes (polygamie)."
+    },
+    { q:"Faut-il réduire ses déchets ?",
+      answers:[
+        {text:"Oui, c’est une démarche utile pour l’environnement", correct:true},
+        {text:"Non, ce n’est jamais nécessaire", correct:false},
+        {text:"Uniquement pour les entreprises", correct:false},
+        {text:"Uniquement quand on est propriétaire", correct:false},
+      ],
+      explain:"Réduire ses déchets diminue la pollution et favorise une meilleure gestion des ressources."
+    },
+    { q:"Jeter une bouteille dans la rue est :",
+      answers:[
+        {text:"Interdit et sanctionnable", correct:true},
+        {text:"Autorisé si c’est du plastique", correct:false},
+        {text:"Autorisé si c’est la nuit", correct:false},
+        {text:"Autorisé hors centre-ville", correct:false},
+      ],
+      explain:"Le dépôt de déchets sur la voie publique est interdit et peut être sanctionné."
+    },
+    { q:"Pourquoi les libertés individuelles peuvent-elles être limitées ?",
+      answers:[
+        {text:"Pour protéger l’intérêt général, l’ordre public et les droits d’autrui", correct:true},
+        {text:"Pour empêcher toute critique", correct:false},
+        {text:"Pour supprimer les opinions", correct:false},
+        {text:"Pour favoriser un groupe", correct:false},
+      ],
+      explain:"La loi peut encadrer une liberté pour protéger la sécurité, la santé publique, et les droits d’autrui."
+    },
+    { q:"Que doit faire une personne en cas d’accident ?",
+      answers:[
+        {text:"Alerter les secours et protéger la zone si possible", correct:true},
+        {text:"Partir rapidement sans rien faire", correct:false},
+        {text:"Filmer et publier sur les réseaux", correct:false},
+        {text:"Attendre que quelqu’un d’autre appelle", correct:false},
+      ],
+      explain:"On doit sécuriser (sans se mettre en danger) et alerter les secours (15/18/112 selon la situation)."
+    },
+    { q:"Que permet la citoyenneté française ?",
+      answers:[
+        {text:"Voter, être éligible et participer à la vie démocratique (avec droits et devoirs)", correct:true},
+        {text:"Être dispensé de respecter la loi", correct:false},
+        {text:"Éviter tout impôt", correct:false},
+        {text:"Décider seul des règles", correct:false},
+      ],
+      explain:"La citoyenneté implique des droits politiques (vote) et des devoirs (respect des lois)."
+    },
+    { q:"Que risque une personne qui ne respecte pas la loi ?",
+      answers:[
+        {text:"Des sanctions prévues par la loi (amende, peine, etc.)", correct:true},
+        {text:"Aucune sanction si elle s’excuse", correct:false},
+        {text:"Une sanction décidée par la victime", correct:false},
+        {text:"Un simple avertissement obligatoire", correct:false},
+      ],
+      explain:"Le non-respect de la loi expose à des sanctions fixées par la loi."
+    },
+    { q:"Quel est le rôle de la gendarmerie ?",
+      answers:[
+        {text:"Assurer la sécurité, protéger les personnes et faire respecter la loi", correct:true},
+        {text:"Voter les lois", correct:false},
+        {text:"Rendre les jugements", correct:false},
+        {text:"Diriger une commune", correct:false},
+      ],
+      explain:"La gendarmerie participe au maintien de l’ordre, à la sécurité et aux enquêtes, notamment en zones rurales."
+    },
+    { q:"Quel est le rôle de la police ?",
+      answers:[
+        {text:"Assurer la sécurité publique et faire respecter la loi", correct:true},
+        {text:"Voter les lois au Parlement", correct:false},
+        {text:"Décider des peines à appliquer", correct:false},
+        {text:"Gérer les impôts", correct:false},
+      ],
+      explain:"La police protège les personnes et les biens, prévient les infractions et participe aux enquêtes."
+    },
+    { q:"Qu'est-ce qu'une infraction ?",
+      answers:[
+        {text:"Un acte interdit par la loi (contravention, délit ou crime)", correct:true},
+        {text:"Une opinion personnelle", correct:false},
+        {text:"Une règle de politesse", correct:false},
+        {text:"Un simple désaccord", correct:false},
+      ],
+      explain:"Une infraction est un comportement interdit par la loi, sanctionné par la justice."
+    },
+    { q:"Comment peut-on réduire ses déchets ?",
+      answers:[
+        {text:"Réutiliser, trier, composter et éviter le jetable", correct:true},
+        {text:"Jeter plus souvent pour « nettoyer »", correct:false},
+        {text:"Brûler ses déchets chez soi", correct:false},
+        {text:"Tout mettre dans la même poubelle", correct:false},
+      ],
+      explain:"Réduire = moins acheter du jetable, réutiliser, trier, composter quand c’est possible."
+    },
+    { q:"Déposer une machine à laver cassée sur le trottoir est :",
+      answers:[
+        {text:"Interdit (dépôt sauvage), il faut utiliser une déchèterie/collecte", correct:true},
+        {text:"Autorisé si c’est encombrant", correct:false},
+        {text:"Autorisé si on met un mot dessus", correct:false},
+        {text:"Autorisé le dimanche", correct:false},
+      ],
+      explain:"Un dépôt sauvage est interdit : on passe par la déchèterie ou la collecte des encombrants."
+    },
+    { q:"En quoi consiste la traite des êtres humains ?",
+      answers:[
+        {text:"Exploiter des personnes (travail forcé, exploitation sexuelle, servitude…), par contrainte ou tromperie", correct:true},
+        {text:"Aider quelqu’un à trouver un emploi", correct:false},
+        {text:"Accueillir une personne chez soi", correct:false},
+        {text:"Organiser un voyage", correct:false},
+      ],
+      explain:"La traite est un crime : exploitation d’une personne via violence, menace, abus de vulnérabilité, etc."
+    },
+    { q:"Que doit faire une victime de violences ?",
+      answers:[
+        {text:"Chercher de l’aide (police/gendarmerie, 17/112, associations, médecin) et porter plainte si possible", correct:true},
+        {text:"Garder le silence pour éviter des problèmes", correct:false},
+        {text:"Répondre par la violence", correct:false},
+        {text:"Publier uniquement sur les réseaux sociaux", correct:false},
+      ],
+      explain:"Il faut se mettre en sécurité et demander de l’aide (forces de l’ordre, urgences, associations, santé)."
+    },
+    { q:"Quelle est l'infraction la plus grave ?",
+      answers:[
+        {text:"Le crime", correct:true},
+        {text:"Le délit", correct:false},
+        {text:"La contravention", correct:false},
+        {text:"L’incivilité (au sens courant)", correct:false},
+      ],
+      explain:"En droit pénal français : contravention < délit < crime (le plus grave)."
+    },
+  ];
+
+  function buildAllShuffles() {
+    return QUESTIONS.map(q => shuffle(q.answers));
+  }
+
+  const state = {
+    i: 0,
+    selected: Array(QUESTIONS.length).fill(null),
+    checked: Array(QUESTIONS.length).fill(false),
+    shuffledAnswers: buildAllShuffles(),
+  };
+
+  const el = {
+    counter: document.getElementById("counter"),
+    scoreLive: document.getElementById("scoreLive"),
+    bar: document.getElementById("bar"),
+    questionText: document.getElementById("questionText"),
+    answersForm: document.getElementById("answersForm"),
+    prevBtn: document.getElementById("prevBtn"),
+    checkBtn: document.getElementById("checkBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    feedback: document.getElementById("feedback"),
+    feedbackTitle: document.getElementById("feedbackTitle"),
+    feedbackExplain: document.getElementById("feedbackExplain"),
+    feedbackMore: document.getElementById("feedbackMore"),
+    summaryCard: document.getElementById("summaryCard"),
+    finalScore: document.getElementById("finalScore"),
+    restartBtn: document.getElementById("restartBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    resetTopBtn: document.getElementById("resetTopBtn"),
+    reviewBtn: document.getElementById("reviewBtn"),
+    reviewList: document.getElementById("reviewList")
+  };
+
+  function ensureShuffled(idx) { return state.shuffledAnswers[idx]; }
+  function isCorrect(idx) {
+    const shuffled = ensureShuffled(idx);
+    const chosen = state.selected[idx];
+    if (chosen === null) return false;
+    return shuffled[chosen]?.correct === true;
+  }
+  function score() {
+    let s = 0;
+    for (let k = 0; k < QUESTIONS.length; k++) {
+      if (state.checked[k] && isCorrect(k)) s++;
+    }
+    return s;
+  }
+  function correctIndex(idx) {
+    const shuffled = ensureShuffled(idx);
+    return shuffled.findIndex(a => a.correct);
+  }
+
+  
+  function applyAnswerClasses(idx){
+    const labels = [...el.answersForm.querySelectorAll("label.answer")];
+    const chosen = state.selected[idx];
+    const checked = state.checked[idx];
+    const cIdx = correctIndex(idx);
+
+    labels.forEach((lab, optIndex) => {
+      lab.classList.remove("selected","correct","wrong");
+      if (!checked && chosen === optIndex) lab.classList.add("selected");
+      if (checked){
+        if (optIndex === cIdx) lab.classList.add("correct");
+        if (chosen === optIndex && chosen !== cIdx) lab.classList.add("wrong");
+      }
+    });
+  }
+
+function render() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const shuffled = ensureShuffled(idx);
+
+    el.counter.textContent = `Question ${idx + 1} / ${QUESTIONS.length}`;
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.bar.style.width = `${((idx) / Math.max(1, QUESTIONS.length - 1)) * 100}%`;
+
+    el.questionText.textContent = q.q;
+    el.answersForm.innerHTML = "";
+
+    shuffled.forEach((ans, optIndex) => {
+      const id = `q${idx}_a${optIndex}`;
+
+      const label = document.createElement("label");
+      label.className = "answer";
+      label.setAttribute("for", id);
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "answer";
+      input.id = id;
+      input.value = optIndex;
+      input.checked = (state.selected[idx] === optIndex);
+      input.disabled = state.checked[idx];
+
+      input.addEventListener("change", () => {
+        state.selected[idx] = optIndex;
+        
+        applyAnswerClasses(idx);
+el.checkBtn.disabled = false;
+        el.nextBtn.disabled = true;
+        hideFeedback();
+      });
+
+      const key = document.createElement("span");
+      key.className = "optkey";
+      key.textContent = (LETTERS[optIndex] ?? "").toString();
+
+      const span = document.createElement("span");
+      span.textContent = ans.text;
+
+      label.appendChild(input);
+      label.appendChild(key);
+      label.appendChild(span);
+      el.answersForm.appendChild(label);
+    });
+
+    el.prevBtn.disabled = (idx === 0);
+    el.checkBtn.disabled = (state.selected[idx] === null || state.checked[idx]);
+    el.nextBtn.disabled = !state.checked[idx];
+
+    if (state.checked[idx]) showFeedback();
+    else hideFeedback();
+  }
+
+  function showFeedback() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const chosen = state.selected[idx];
+    const ok = isCorrect(idx);
+    cqSfx(ok ? 'correct' : 'wrong');
+
+    const cIdx = correctIndex(idx);
+    const correctLetter = LETTERS[cIdx] ?? "—";
+    const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+
+    el.feedback.className = "feedback " + (ok ? "good" : "bad");
+    el.feedback.style.display = "block";
+    el.feedbackTitle.textContent = ok ? "✅ Bonne réponse" : "❌ Mauvaise réponse";
+    el.feedbackExplain.textContent = q.explain;
+    el.feedbackMore.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter}`;
+  }
+
+  function hideFeedback() {
+    el.feedback.style.display = "none";
+    el.feedback.className = "feedback";
+    el.feedbackTitle.textContent = "";
+    el.feedbackExplain.textContent = "";
+    el.feedbackMore.textContent = "";
+  }
+
+  function check() {
+    const idx = state.i;
+    if (state.selected[idx] === null) return;
+
+    state.checked[idx] = true;
+    [...el.answersForm.querySelectorAll("input")].forEach(inp => inp.disabled = true);
+
+    
+
+    applyAnswerClasses(idx);
+showFeedback();
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.checkBtn.disabled = true;
+    el.nextBtn.disabled = false;
+
+    if (state.checked.every(Boolean)) showSummary();
+  }
+
+  function next() {
+    if (state.i < QUESTIONS.length - 1) {
+      state.i++;
+      render();
+    } else {
+      showSummary();
+    }
+  }
+
+  function prev() {
+    if (state.i > 0) {
+      state.i--;
+      render();
+    }
+  }
+
+  function showSummary() {
+    const s = score();
+    el.finalScore.textContent = `Score final : ${s} / ${QUESTIONS.length}`;
+    el.summaryCard.style.display = "block";
+    el.summaryCard.classList.remove("summary");
+    el.summaryCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    try { civiquizRecord(score(), QUESTIONS.length); } catch(e) {}
+
+  }
+
+  function restart() {
+    state.i = 0;
+    state.selected.fill(null);
+    state.checked.fill(false);
+    state.shuffledAnswers = buildAllShuffles();
+    el.reviewList.style.display = "none";
+    el.reviewBtn.textContent = "Revoir les réponses";
+    el.summaryCard.style.display = "none";
+    hideFeedback();
+    render();
+  }
+
+  function resetQuiz() {
+    if (!confirm("Remettre le QCM à zéro ? (Toutes les réponses seront effacées)")) return;
+    restart();
+  }
+
+  function toggleReview() {
+    const isHidden = (el.reviewList.style.display === "none");
+    if (!isHidden) {
+      el.reviewList.style.display = "none";
+      el.reviewBtn.textContent = "Revoir les réponses";
+      return;
+    }
+
+    el.reviewList.innerHTML = "";
+    QUESTIONS.forEach((q, idx) => {
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const ok = state.checked[idx] && isCorrect(idx);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ok ? "ok" : "ko");
+      badge.textContent = ok ? "OK" : "À revoir";
+
+      const title = document.createElement("strong");
+      title.textContent = `Q${idx+1}. ${q.q}`;
+
+      meta.appendChild(badge);
+      meta.appendChild(title);
+
+      const chosen = state.selected[idx];
+      const cIdx = correctIndex(idx);
+
+      const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+      const correctLetter = LETTERS[cIdx] ?? "—";
+
+      const p = document.createElement("p");
+      p.style.margin = "8px 0 0";
+      p.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter} — ${q.explain}`;
+
+      li.appendChild(meta);
+      li.appendChild(p);
+      el.reviewList.appendChild(li);
+    });
+
+    el.reviewList.style.display = "grid";
+    el.reviewBtn.textContent = "Masquer la revue";
+  }
+
+  el.checkBtn.addEventListener("click", check);
+  el.nextBtn.addEventListener("click", next);
+  el.prevBtn.addEventListener("click", prev);
+  el.restartBtn.addEventListener("click", restart);
+  el.resetBtn.addEventListener("click", resetQuiz);
+  el.resetTopBtn.addEventListener("click", resetQuiz);
+  el.reviewBtn.addEventListener("click", toggleReview);
+
+  // Navigation rapide
+  document.getElementById("homeTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("homeBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("moduleTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../csp/index.html"; });
+  document.getElementById("moduleBtn")?.addEventListener("click", ()=>{ window.location.href = "../../csp/index.html"; });
+
+  render();
+
+  function _cqTodayKey(){
+    const d=new Date();
+    const yyyy=d.getFullYear(), mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function _cqGetStore(){ try{ return JSON.parse(localStorage.getItem('civiquiz_store')||'{}'); } catch(e){ return {}; } }
+  function _cqSetStore(obj){ localStorage.setItem('civiquiz_store', JSON.stringify(obj)); }
+  function _cqBumpStreak(store){
+    const t=_cqTodayKey();
+    const last=store.lastPlayDate;
+    if(!last){ store.streak=1; store.lastPlayDate=t; return; }
+    if(last===t) return;
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    store.streak = (last===yk) ? (store.streak||1)+1 : 1;
+    store.lastPlayDate=t;
+  }
+  function civiquizRecord(score, total){
+    const store=_cqGetStore();
+    store.xp = store.xp || 0;
+    store[CIVIQUIZ_LEVEL] = store[CIVIQUIZ_LEVEL] || {};
+    const mod = store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] || { attempts:0, bestScore:null, totalQuestions: total };
+    mod.attempts = (mod.attempts||0) + 1;
+    mod.totalQuestions = total;
+    mod.lastScore = score;
+    mod.lastAt = Date.now();
+    if(mod.bestScore==null || score > mod.bestScore) mod.bestScore = score;
+
+    store.xp += 10 + (2 * score);
+    _cqBumpStreak(store);
+    store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] = mod;
+    // V3: badges
+    cqUpdateBadgesLocal(store);
+    _cqSetStore(store);
+  }
+  function civiquizRecordMistakes() {
+    try {
+      const store = _cqGetStore();
+      store.mistakes = store.mistakes || [];
+      const existing = new Set(store.mistakes.map(m => m.id));
+      const now = Date.now();
+
+      for (let k = 0; k < QUESTIONS.length; k++) {
+        if (!state.checked[k]) continue;
+        const shuffled = ensureShuffled(k);
+        const chosen = state.selected[k];
+        const ok = (chosen !== null) && (shuffled[chosen]?.correct === true);
+        if (ok) continue;
+
+        const correct = shuffled.find(a => a.correct)?.text || "";
+        const chosenText = (chosen !== null ? (shuffled[chosen]?.text || "") : "");
+        const id = "CSP-droits-" + String(k+1).padStart(3,'0');
+
+        if (!existing.has(id)) {
+          store.mistakes.unshift({
+            id,
+            level: "CSP",
+            module: "droits",
+            q: QUESTIONS[k].q,
+            correct,
+            chosen: chosenText,
+            explain: QUESTIONS[k].explain || "",
+            at: now
+          });
+          existing.add(id);
+        }
+      }
+
+      store.mistakes = store.mistakes.slice(0, 250);
+      _cqSetStore(store);
+    } catch(e) {
+      console.warn("Mistakes record failed", e);
+    }
+  }
+
+
+  window.addEventListener('load', ()=>{
+    if(location.hash === '#reset'){
+      setTimeout(()=>{
+        try{
+          const btn=document.getElementById('resetTopBtn') || document.getElementById('resetBtn');
+          if(btn) btn.click();
+        }catch(e){}
+      }, 250);
+    }
+  });
+
+</script>
+</body>
+</html>

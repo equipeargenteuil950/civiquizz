@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>CiviQuiz — CR</title>
+<link href="../assets/style.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="site">
+<div class="wrap">
+<div class="brand">
+<div class="logo">CQ</div>
+<div>
+<h1>CiviQuiz — CR</h1>
+<p>Modules • Carte de Résident (CR)</p>
+</div>
+</div>
+<nav class="top">
+<a href="../index.html">Accueil</a>
+<a href="../cr/index.html">CR</a>
+<a href="../csp/index.html">CSP</a>
+<button class="btn secondary pill lang" id="langToggle" type="button" aria-label="Langue">FR</button>
+</nav>
+</div>
+</header>
+<main>
+<div class="wrap">
+<div class="card">
+<h2>Tableau de bord — Carte de Résident (CR)</h2>
+<p>Choisis un module. Tes meilleurs scores sont affichés ici automatiquement.</p>
+<div class="kpi">
+<span class="pill">🔥 Série : <strong data-kpi="streak">0</strong> jours</span>
+<span class="pill">⭐ XP : <strong data-kpi="xp">0</strong></span>
+<span class="pill">🏁 Meilleur global : <strong data-kpi="best">—</strong></span>
+</div>
+</div>
+<div class="grid cols2" style="margin-top:14px">
+<div class="card" data-module="principes">
+<h2>Principes &amp; valeurs</h2>
+<p>Liberté, égalité, fraternité, laïcité, symboles…</p>
+<div class="kpi">
+<span class="pill">✅ Meilleur : <strong data-field="best">—</strong></span>
+<span class="pill">🔁 Tentatives : <strong data-field="attempts">0</strong></span>
+</div>
+<div class="progress" style="margin-top:10px"><div data-field="bar"></div></div>
+<div class="btnrow">
+<a class="btn" href="../quizzes/cr/qcm01-CR.html">S’entraîner</a>
+<a class="btn secondary" href="../quizzes/cr/qcm01-CR.html#reset">Remise à zéro</a>
+</div>
+</div>
+<div class="card" data-module="institutions">
+<h2>Institutions &amp; politique</h2>
+<p>Pouvoirs, élections, République, Union européenne…</p>
+<div class="kpi">
+<span class="pill">✅ Meilleur : <strong data-field="best">—</strong></span>
+<span class="pill">🔁 Tentatives : <strong data-field="attempts">0</strong></span>
+</div>
+<div class="progress" style="margin-top:10px"><div data-field="bar"></div></div>
+<div class="btnrow">
+<a class="btn" href="../quizzes/cr/qcm02-CR.html">S’entraîner</a>
+<a class="btn secondary" href="../quizzes/cr/qcm02-CR.html#reset">Remise à zéro</a>
+</div>
+</div>
+<div class="card" data-module="droits">
+<h2>Droits &amp; devoirs</h2>
+<p>Libertés, limites, justice, environnement, infractions…</p>
+<div class="kpi">
+<span class="pill">✅ Meilleur : <strong data-field="best">—</strong></span>
+<span class="pill">🔁 Tentatives : <strong data-field="attempts">0</strong></span>
+</div>
+<div class="progress" style="margin-top:10px"><div data-field="bar"></div></div>
+<div class="btnrow">
+<a class="btn" href="../quizzes/cr/qcm03-CR.html">S’entraîner</a>
+<a class="btn secondary" href="../quizzes/cr/qcm03-CR.html#reset">Remise à zéro</a>
+</div>
+</div>
+<div class="card" data-module="histoire">
+<h2>Histoire / géo / culture</h2>
+<p>Repères historiques, géographie, culture française…</p>
+<div class="kpi">
+<span class="pill">✅ Meilleur : <strong data-field="best">—</strong></span>
+<span class="pill">🔁 Tentatives : <strong data-field="attempts">0</strong></span>
+</div>
+<div class="progress" style="margin-top:10px"><div data-field="bar"></div></div>
+<div class="btnrow">
+<a class="btn" href="../quizzes/cr/qcm04-CR.html">S’entraîner</a>
+<a class="btn secondary" href="../quizzes/cr/qcm04-CR.html#reset">Remise à zéro</a>
+</div>
+</div>
+<div class="card" data-module="vivre">
+<h2>Vivre en France</h2>
+<p>École, santé, travail, démarches, urgences…</p>
+<div class="kpi">
+<span class="pill">✅ Meilleur : <strong data-field="best">—</strong></span>
+<span class="pill">🔁 Tentatives : <strong data-field="attempts">0</strong></span>
+</div>
+<div class="progress" style="margin-top:10px"><div data-field="bar"></div></div>
+<div class="btnrow">
+<a class="btn" href="../quizzes/cr/qcm05-CR.html">S’entraîner</a>
+<a class="btn secondary" href="../quizzes/cr/qcm05-CR.html#reset">Remise à zéro</a>
+</div>
+</div>
+</div>
+</div>
+</main>
+<footer><div class="footer-note"><strong>Cours officiels :</strong> <a href="https://formation-civique.interieur.gouv.fr/" rel="noopener" target="_blank">formation-civique.interieur.gouv.fr</a> <span class="small">— site officiel du Ministère de l’Intérieur pour la formation/examen civique.</span><br/><strong>Ce site (CiviQuiz)</strong> a été créé par <strong>Miles Christi</strong>.<span class="small">Données enregistrées sur cet appareil (localStorage).</span></div></footer>
+<script src="../assets/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    try { renderDashboard('CR'); } catch(e) { console.warn(e); }
+  });
+</script>
+
+<nav class="bottom-nav">
+  <a href="../index.html" class="nav-item" data-nav="home">🏠<span>Accueil</span></a>
+  <a href="../cr/index.html" class="nav-item" data-nav="cr">🟦<span>CR</span></a>
+  <a href="../csp/index.html" class="nav-item" data-nav="csp">🟩<span>CSP</span></a>
+  <a href="../exam.html" class="nav-item" data-nav="exam">⏱️<span>Examen</span></a>
+  <a href="../bank.html" class="nav-item" data-nav="bank">🗂️<span>Banque</span></a>
+  <a href="../review.html" class="nav-item" data-nav="review">🧠<span>Erreurs</span></a>
+</nav>
+
+</body>
+</html>

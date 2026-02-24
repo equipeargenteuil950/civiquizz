@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QCM (CR) – Système institutionnel et politique</title>
+  <style>
+    :root { --radius: 14px; --pad: 16px; --max: 920px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#f6f7fb; color:#111; }
+    header { background:#0b3d91; color:#fff; padding: 18px; }
+    header .wrap, main .wrap { max-width: var(--max); margin: 0 auto; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; opacity:.9; font-size: 14px; }
+    main { padding: 18px; }
+    .card { background:#fff; border-radius: var(--radius); padding: var(--pad); box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .row { display:flex; gap: 12px; flex-wrap: wrap; align-items:center; }
+    .spacer { flex: 1; }
+    .pill { font-size: 12px; background:#eef2ff; padding: 6px 10px; border-radius: 999px; }
+    .progress { height: 10px; background:#e9ecf5; border-radius: 999px; overflow:hidden; }
+    .progress > div { height: 100%; width: 0%; background:#2b6cb0; transition: width .25s ease; }
+    h2 { font-size: 18px; margin: 10px 0 10px; }
+    .question { font-size: 16px; margin: 8px 0 14px; }
+    .answers { display: grid; gap: 10px; }
+    label.answer{
+      display:flex; gap:10px; align-items:flex-start;
+      border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; cursor:pointer;
+      transition: border-color .15s ease, background .15s ease;
+      background:#fff;
+    }
+    label.answer:hover{ border-color:#c7d2fe; background:#f8fafc; }
+    input[type="radio"]{ margin-top:2px; }
+    .btn{
+      border:0; background:#111827; color:#fff; padding:10px 14px; border-radius:12px;
+      cursor:pointer; font-weight:600;
+    }
+    .btn.secondary{ background:#e5e7eb; color:#111; }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+    .feedback{
+      margin-top:14px; border-radius:12px; padding:12px;
+      border:1px solid #e6e8f0; background:#fafafa; display:none;
+    }
+    .feedback.good{ border-color:#86efac; background:#f0fdf4; }
+    .feedback.bad{ border-color:#fca5a5; background:#fef2f2; }
+    .feedback .title{ font-weight:800; margin-bottom:6px; }
+    .explain{ margin:0; line-height:1.4; }
+    .small{ font-size:12px; color:#4b5563; }
+    .summary{ display:none; }
+    .summary h2{ margin-top:0; }
+    .list{ margin:10px 0 0; padding:0; list-style:none; display:grid; gap:10px; }
+    .item{ border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; background:#fff; }
+    .item .meta{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge{ font-size:12px; padding:4px 8px; border-radius:999px; background:#eef2ff; }
+    .badge.ok{ background:#dcfce7; }
+    .badge.ko{ background:#fee2e2; }
+    footer{ padding:18px; text-align:center; color:#6b7280; font-size:12px; }
+    code.kbd{ background:#111827; color:#fff; padding:2px 6px; border-radius:6px; }
+  
+    /* --- UI "jeu" : 2 colonnes + badge A/B/C/D --- */
+    @media (min-width: 820px){
+      .answers{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .answers{ grid-template-columns: 1fr; }
+    .optkey{
+      display:inline-flex; align-items:center; justify-content:center;
+      width: 28px; height: 28px; min-width:28px;
+      border-radius: 999px;
+      background:#111827; color:#fff;
+      font-weight:800; font-size:12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.10);
+      margin-top: 1px;
+    }
+    label.answer{ align-items:center; }
+    label.answer span:last-child{ min-width:0; } /* évite les débordements */
+    
+
+    /* ✅ Style “jeu” + sélection très visible + 2 colonnes sur écran large */
+    .answers { display:grid; gap: 12px; }
+    @media (min-width: 920px){ .answers { grid-template-columns: 1fr 1fr; } }
+    label.answer { position: relative; }
+    label.answer.selected { border-color:#60a5fa; background:#eff6ff; box-shadow: 0 0 0 3px rgba(96,165,250,.22) inset; }
+    label.answer.correct  { border-color:#22c55e; background:#ecfdf5; }
+    label.answer.wrong    { border-color:#ef4444; background:#fef2f2; }
+    label.answer.selected .optkey { background:#60a5fa; color:#fff; border-color: transparent; }
+    label.answer.correct  .optkey { background:#22c55e; color:#fff; border-color: transparent; }
+    label.answer.wrong    .optkey { background:#ef4444; color:#fff; border-color: transparent; }
+
+</style>
+</head>
+<body>
+  <div style="background:#0b3d91;color:#fff;padding:10px 14px;">
+    <div style="max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <strong style="font-size:13px;">CiviQuiz</strong>
+      <span style="opacity:.9;font-size:13px;">• CR • Institutions & politique</span>
+      <span style="flex:1;"></span>
+      <a href="../../cr/index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">← Modules</a>
+      <a href="../../index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">Accueil</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <h1>QCM (CR) – Système institutionnel et politique</h1>
+      <p>Interactif • 50 questions • Correction + explications • Réponses mélangées (au démarrage)</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card" id="quizCard">
+        <div class="row">
+          <span class="pill" id="counter">Question 1</span>
+          <span class="pill" id="scoreLive">Score : 0</span>
+          <div class="spacer"></div>
+          <button class="btn secondary" id="resetTopBtn" type="button">Remettre à zéro</button>
+          <button class="btn secondary" id="moduleTopBtn" type="button">Modules</button>
+          <button class="btn secondary" id="homeTopBtn" type="button">Accueil</button>
+          <span class="small">Astuce : valide puis passe à la suivante</span>
+        </div>
+
+        <div style="margin-top:12px" class="progress" aria-label="Progression">
+          <div id="bar"></div>
+        </div>
+
+        <h2>Question</h2>
+        <div class="question" id="questionText"></div>
+
+        <form id="answersForm" class="answers"></form>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+          <div class="spacer"></div>
+          <button class="btn" id="checkBtn" type="button" disabled>Valider</button>
+          <button class="btn secondary" id="nextBtn" type="button" disabled>Suivant →</button>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite">
+          <div class="title" id="feedbackTitle"></div>
+          <p class="explain" id="feedbackExplain"></p>
+          <p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="card summary" id="summaryCard" style="margin-top:16px">
+        <h2>Résultat</h2>
+        <p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+        <div class="row">
+          <button class="btn" id="restartBtn" type="button">Recommencer</button>
+          <button class="btn secondary" id="resetBtn" type="button">Remettre le QCM à zéro</button>
+          <button class="btn secondary" id="moduleBtn" type="button">Retour modules</button>
+          <button class="btn secondary" id="homeBtn" type="button">Accueil</button>
+          <button class="btn secondary" id="reviewBtn" type="button">Revoir les réponses</button>
+        </div>
+        <ul class="list" id="reviewList" style="display:none"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Fichier autonome : enregistre en <code class="kbd">qcm.html</code> puis ouvre-le dans ton navigateur.
+  </footer>
+
+<script>
+  
+  const CIVIQUIZ_LEVEL = "cr";
+  const CIVIQUIZ_MODULE = "institutions";
+  const CIVIQUIZ_MODULE_TITLE = "Institutions & politique";
+// Fisher–Yates
+  function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  const LETTERS = ["A","B","C","D"];
+
+  // ---------- V3: SFX + badge toast ----------
+  function cqBeep(freq=660, dur=0.08, vol=0.06){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      const ctx = cqBeep._ctx || (cqBeep._ctx = new AC());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value=freq; g.gain.value=vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }catch(e){}
+  }
+  function cqSfx(type){
+    if(type==='correct'){ cqBeep(740,0.07,0.06); try{navigator.vibrate && navigator.vibrate(18);}catch(e){} }
+    if(type==='wrong'){ cqBeep(220,0.10,0.05); try{navigator.vibrate && navigator.vibrate([22,18,22]);}catch(e){} }
+    if(type==='badge'){ cqBeep(880,0.06,0.06); setTimeout(()=>cqBeep(990,0.06,0.05),70); try{navigator.vibrate && navigator.vibrate([12,18,12,18,12]);}catch(e){} }
+  }
+  function cqToast(title, sub, ico='🏆'){
+    let host = document.querySelector('.toast-stack');
+    if(!host){
+      host = document.createElement('div');
+      host.className='toast-stack';
+      host.style.cssText='position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;';
+      document.body.appendChild(host);
+    }
+    const el=document.createElement('div');
+    el.className='toast badge';
+    el.style.cssText='width:min(360px,calc(100vw - 32px));background:linear-gradient(135deg,#111827,#0b3d91);color:#fff;border-radius:16px;padding:12px 12px;box-shadow:0 18px 60px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;';
+    el.innerHTML = `<div style="font-size:20px;line-height:1;margin-top:2px">${ico}</div><div><p style="font-weight:900;font-size:14px;margin:0">${title}</p>${sub?`<p style="opacity:.85;font-size:12px;margin:2px 0 0;line-height:1.2">${sub}</p>`:''}</div><span style="margin-left:auto;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800">+1</span>`;
+    host.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(-6px)'; el.style.transition='all .18s ease'; }, 3200);
+    setTimeout(()=>{ el.remove(); }, 3500);
+  }
+  const CQ_BADGE_INFO = {
+    first_play:{ico:'🎉',title:'Premier pas',desc:'Terminer un quiz (module) ou un examen'},
+    streak_3:{ico:'🔥',title:'Série 3 jours',desc:'Jouer 3 jours d’affilée'},
+    streak_10:{ico:'🔥',title:'Série 10 jours',desc:'Jouer 10 jours d’affilée'},
+    xp_200:{ico:'⭐',title:'200 XP',desc:'Atteindre 200 XP'},
+    xp_500:{ico:'⭐',title:'500 XP',desc:'Atteindre 500 XP'},
+    xp_1000:{ico:'⭐',title:'1000 XP',desc:'Atteindre 1000 XP'},
+    modules_5_perfect:{ico:'💎',title:'5 modules parfaits',desc:'Obtenir 100% sur les 5 modules d’un niveau'}
+  };
+  function cqAwardLocal(store, code){
+    store.badges = store.badges || {};
+    if(store.badges[code]) return false;
+    store.badges[code] = { at: Date.now() };
+    const info = CQ_BADGE_INFO[code];
+    if(info){
+      cqSfx('badge');
+      cqToast('Trophée débloqué : ' + info.title, info.desc, info.ico);
+    }
+    return true;
+  }
+  function cqUpdateBadgesLocal(store){
+    cqAwardLocal(store,'first_play');
+    if((store.streak||0) >= 3) cqAwardLocal(store,'streak_3');
+    if((store.streak||0) >= 10) cqAwardLocal(store,'streak_10');
+    if((store.xp||0) >= 200) cqAwardLocal(store,'xp_200');
+    if((store.xp||0) >= 500) cqAwardLocal(store,'xp_500');
+    if((store.xp||0) >= 1000) cqAwardLocal(store,'xp_1000');
+  }
+
+
+  // 50 questions — choix volontairement "piégeux" (distracteurs plausibles)
+  const QUESTIONS = [
+    { q:"Qu'est-ce que l'État de droit ?",
+      answers:[
+        {text:"Un système où la loi s’impose à tous, y compris aux pouvoirs publics", correct:true},
+        {text:"Un système où la loi s’applique seulement aux citoyens et pas à l’État", correct:false},
+        {text:"Un système où les décisions politiques remplacent les décisions de justice", correct:false},
+        {text:"Un système où la Constitution n’a pas de valeur juridique", correct:false},
+      ],
+      explain:"Dans un État de droit, nul n’est au-dessus des lois : citoyens, administrations et gouvernants."
+    },
+    { q:"Le président de la République a commis un crime. Quelle proposition est correcte ?",
+      answers:[
+        {text:"Il n’est pas au-dessus des lois : des procédures spécifiques existent (responsabilité/délais)", correct:true},
+        {text:"Il ne peut jamais être inquiété, même après son mandat", correct:false},
+        {text:"Il est jugé immédiatement par le Parlement, sans aucune procédure", correct:false},
+        {text:"Il décide lui-même de la qualification pénale des faits", correct:false},
+      ],
+      explain:"En démocratie, il existe des mécanismes de responsabilité. Pour le Président, le régime est encadré par la Constitution et la loi."
+    },
+    { q:"La loi est l'expression de :",
+      answers:[
+        {text:"La volonté générale", correct:true},
+        {text:"La volonté du gouvernement uniquement", correct:false},
+        {text:"La volonté d’une majorité de juges", correct:false},
+        {text:"La volonté d’une religion officielle", correct:false},
+      ],
+      explain:"Principe républicain : la loi exprime la volonté générale (dans le cadre constitutionnel)."
+    },
+    { q:"Quelle est la durée du mandat du conseil municipal et du maire ?",
+      answers:[
+        {text:"6 ans", correct:true},
+        {text:"5 ans (aligné sur le Président)", correct:false},
+        {text:"4 ans (aligné sur certaines assemblées)", correct:false},
+        {text:"7 ans (comme avant pour le Président)", correct:false},
+      ],
+      explain:"Les conseillers municipaux sont élus pour 6 ans et élisent le maire pour la même durée."
+    },
+    { q:"Que garantit l’État de droit ?",
+      answers:[
+        {text:"La protection des droits/libertés et l’égalité devant la loi", correct:true},
+        {text:"Le pouvoir illimité de l’exécutif en cas de crise", correct:false},
+        {text:"Le remplacement des juges par des élus", correct:false},
+        {text:"La suppression des recours contre l’administration", correct:false},
+      ],
+      explain:"L’État de droit encadre le pouvoir et protège les citoyens (droits, libertés, recours)."
+    },
+    { q:"Une personne peut-elle voter à la place d'une autre ?",
+      answers:[
+        {text:"Oui, uniquement avec une procuration régulière", correct:true},
+        {text:"Oui, si elles habitent à la même adresse", correct:false},
+        {text:"Oui, si la personne est malade (sans formalité)", correct:false},
+        {text:"Non, même avec procuration", correct:false},
+      ],
+      explain:"Le vote est personnel, mais le vote par procuration permet de voter pour quelqu’un, avec une démarche officielle."
+    },
+    { q:"Est-ce que le vote est obligatoire ?",
+      answers:[
+        {text:"Non, c’est un droit (et un devoir civique) mais pas une obligation légale générale", correct:true},
+        {text:"Oui, en France, l’abstention est une infraction", correct:false},
+        {text:"Oui, mais seulement aux présidentielles", correct:false},
+        {text:"Oui, sauf si on a moins de 25 ans", correct:false},
+      ],
+      explain:"En France, voter n’est pas obligatoire, mais c’est un acte civique important."
+    },
+    { q:"À la fin de son mandat, le président de la République peut-il décider de rester au pouvoir ?",
+      answers:[
+        {text:"Non, il doit quitter ses fonctions à la fin du mandat (sauf réélection)", correct:true},
+        {text:"Oui, s’il obtient l’accord du Gouvernement", correct:false},
+        {text:"Oui, s’il est populaire dans les sondages", correct:false},
+        {text:"Oui, s’il vote une loi pour prolonger son mandat", correct:false},
+      ],
+      explain:"La durée du mandat est fixée : rester au pouvoir sans élection serait contraire à la Constitution."
+    },
+    { q:"Qui dirige l'action du Gouvernement ?",
+      answers:[
+        {text:"Le Premier ministre", correct:true},
+        {text:"Le Président du Sénat", correct:false},
+        {text:"Le Conseil constitutionnel", correct:false},
+        {text:"Le président de la République uniquement", correct:false},
+      ],
+      explain:"Le Premier ministre dirige l’action du Gouvernement (Constitution)."
+    },
+    { q:"Qui nomme le Premier ministre ?",
+      answers:[
+        {text:"Le président de la République", correct:true},
+        {text:"Le président de l’Assemblée nationale", correct:false},
+        {text:"Le Conseil d’État", correct:false},
+        {text:"Le peuple par référendum automatique", correct:false},
+      ],
+      explain:"Sous la Ve République, le Premier ministre est nommé par le Président de la République."
+    },
+    { q:"Quelle est l'organisation administrative de la France ?",
+      answers:[
+        {text:"Communes, départements, régions (et l’État)", correct:true},
+        {text:"Régions, cantons, diocèses", correct:false},
+        {text:"Départements, provinces, royaumes", correct:false},
+        {text:"Cantons, arrondissements, empires", correct:false},
+      ],
+      explain:"Les collectivités territoriales principales sont la commune, le département et la région."
+    },
+    { q:"Qu'est-ce que le pouvoir législatif ? Le pouvoir :",
+      answers:[
+        {text:"Qui vote la loi", correct:true},
+        {text:"Qui applique la loi", correct:false},
+        {text:"Qui juge et sanctionne", correct:false},
+        {text:"Qui organise les élections", correct:false},
+      ],
+      explain:"Le pouvoir législatif vote les lois : il est exercé par le Parlement."
+    },
+    { q:"Pourquoi séparer les trois pouvoirs dans une démocratie ?",
+      answers:[
+        {text:"Pour éviter la concentration du pouvoir et garantir des contre-pouvoirs", correct:true},
+        {text:"Pour rendre les élections plus rapides", correct:false},
+        {text:"Pour supprimer les partis politiques", correct:false},
+        {text:"Pour remplacer la loi par des décrets", correct:false},
+      ],
+      explain:"La séparation des pouvoirs évite les abus et permet un contrôle mutuel (checks and balances)."
+    },
+    { q:"Qui sanctionne l'auteur d'un vol ?",
+      answers:[
+        {text:"La justice (tribunaux/juges) en application de la loi", correct:true},
+        {text:"Le Parlement, en votant une sanction individuelle", correct:false},
+        {text:"Le maire, sans procédure judiciaire", correct:false},
+        {text:"Le préfet, par simple décision administrative", correct:false},
+      ],
+      explain:"Les infractions sont jugées par l’autorité judiciaire."
+    },
+    { q:"Quel est le rôle du gouvernement ?",
+      answers:[
+        {text:"Déterminer et conduire la politique de la Nation et faire exécuter les lois", correct:true},
+        {text:"Voter la loi à la place du Parlement", correct:false},
+        {text:"Rendre la justice à la place des juges", correct:false},
+        {text:"Élire le président de la République", correct:false},
+      ],
+      explain:"Le Gouvernement conduit l’action de l’État et met en œuvre les lois (pouvoir exécutif)."
+    },
+    { q:"Que se passe-t-il si un ministre ne respecte pas la loi ?",
+      answers:[
+        {text:"Il peut être sanctionné et poursuivi selon les règles prévues", correct:true},
+        {text:"Rien, car un ministre est au-dessus des lois", correct:false},
+        {text:"Il devient automatiquement député", correct:false},
+        {text:"Il choisit lui-même la sanction applicable", correct:false},
+      ],
+      explain:"Dans un État de droit, les responsables publics peuvent être tenus pour responsables."
+    },
+    { q:"Combien de députés composent l’Assemblée nationale ?",
+      answers:[
+        {text:"577", correct:true},
+        {text:"574", correct:false},
+        {text:"587", correct:false},
+        {text:"348", correct:false},
+      ],
+      explain:"L’Assemblée nationale compte 577 députés."
+    },
+    { q:"Qui peut voter aux élections en France ?",
+      answers:[
+        {text:"Les citoyens français majeurs inscrits (et certains citoyens UE à certaines élections)", correct:true},
+        {text:"Toute personne résidant en France depuis 6 mois", correct:false},
+        {text:"Toute personne qui paie des impôts en France", correct:false},
+        {text:"Toute personne née en France, même sans nationalité", correct:false},
+      ],
+      explain:"En général : citoyens français de 18 ans et plus, inscrits. Les citoyens UE peuvent voter aux municipales/ européennes."
+    },
+    { q:"Pour combien de temps sont élus les sénateurs ?",
+      answers:[
+        {text:"6 ans (renouvellement partiel)", correct:true},
+        {text:"5 ans", correct:false},
+        {text:"7 ans", correct:false},
+        {text:"9 ans", correct:false},
+      ],
+      explain:"Les sénateurs sont élus pour 6 ans avec renouvellement partiel."
+    },
+    { q:"La séparation des pouvoirs est un principe fondamental. Quels sont les trois pouvoirs concernés ?",
+      answers:[
+        {text:"Législatif, exécutif, judiciaire", correct:true},
+        {text:"Municipal, départemental, régional", correct:false},
+        {text:"Civil, militaire, religieux", correct:false},
+        {text:"Administratif, financier, scolaire", correct:false},
+      ],
+      explain:"Trois fonctions distinctes : faire la loi, l’exécuter, juger."
+    },
+    { q:"Est-ce que le président de la République a tous les pouvoirs ?",
+      answers:[
+        {text:"Non, les pouvoirs sont séparés et encadrés", correct:true},
+        {text:"Oui, il vote les lois seul", correct:false},
+        {text:"Oui, il rend la justice directement", correct:false},
+        {text:"Oui, il peut dissoudre le Sénat quand il veut", correct:false},
+      ],
+      explain:"Le Président a des pouvoirs importants, mais il n’a pas tous les pouvoirs : Parlement et justice sont indépendants."
+    },
+    { q:"Qui est le préfet ?",
+      answers:[
+        {text:"Le représentant de l’État dans le département (et/ou la région)", correct:true},
+        {text:"Le chef du Gouvernement", correct:false},
+        {text:"Un juge élu", correct:false},
+        {text:"Le président de l’Assemblée nationale", correct:false},
+      ],
+      explain:"Le préfet représente l’État et coordonne les services de l’État localement."
+    },
+    { q:"Quelle condition est nécessaire pour voter aux élections ?",
+      answers:[
+        {text:"Être inscrit sur les listes électorales (et remplir les conditions d’âge/nationalité)", correct:true},
+        {text:"Avoir un emploi", correct:false},
+        {text:"Être propriétaire", correct:false},
+        {text:"Avoir un passeport uniquement", correct:false},
+      ],
+      explain:"L’inscription sur les listes électorales est une condition clé, avec l’âge et la nationalité."
+    },
+    { q:"Qui dirige la commune ?",
+      answers:[
+        {text:"Le maire", correct:true},
+        {text:"Le préfet", correct:false},
+        {text:"Le député de la circonscription", correct:false},
+        {text:"Le président de région", correct:false},
+      ],
+      explain:"La commune est administrée par un maire et un conseil municipal."
+    },
+    { q:"Quel est le régime politique de la France aujourd'hui ?",
+      answers:[
+        {text:"Une République démocratique (Ve République)", correct:true},
+        {text:"Une monarchie constitutionnelle", correct:false},
+        {text:"Une république fédérale", correct:false},
+        {text:"Un empire parlementaire", correct:false},
+      ],
+      explain:"La France est une République démocratique, organisée par la Constitution de la Ve République."
+    },
+    { q:"Qu'est-ce que l'Hôtel de Matignon ?",
+      answers:[
+        {text:"La résidence et le siège des services du Premier ministre", correct:true},
+        {text:"La résidence officielle du Président de la République", correct:false},
+        {text:"Le siège du Parlement", correct:false},
+        {text:"Le siège du Conseil constitutionnel", correct:false},
+      ],
+      explain:"Matignon est associé au Premier ministre (Élysée = Président)."
+    },
+    { q:"Le Parlement est composé :",
+      answers:[
+        {text:"De l’Assemblée nationale et du Sénat", correct:true},
+        {text:"Du Gouvernement et de l’Assemblée nationale", correct:false},
+        {text:"Du Conseil d’État et de la Cour de cassation", correct:false},
+        {text:"Du Président et du Gouvernement", correct:false},
+      ],
+      explain:"Le Parlement comprend deux chambres : Assemblée nationale + Sénat."
+    },
+    { q:"Quel est le rôle du président de la République ?",
+      answers:[
+        {text:"Chef de l’État : garantit les institutions, nomme le PM, et représente la France", correct:true},
+        {text:"Chef du Parlement : vote la loi", correct:false},
+        {text:"Chef de l’autorité judiciaire : rend les jugements", correct:false},
+        {text:"Chef de la commune : administre la mairie", correct:false},
+      ],
+      explain:"Le Président est chef de l’État : fonctions constitutionnelles, arbitrage, représentation."
+    },
+    { q:"Quel est le rôle du Premier ministre ?",
+      answers:[
+        {text:"Diriger l’action du Gouvernement et assurer l’exécution des lois", correct:true},
+        {text:"Nommer le président de la République", correct:false},
+        {text:"Voter les lois seul", correct:false},
+        {text:"Présider le Conseil constitutionnel", correct:false},
+      ],
+      explain:"Le Premier ministre dirige l’action du Gouvernement (exécutif) et met en œuvre les lois."
+    },
+    { q:"Qui est le chef du Gouvernement ?",
+      answers:[
+        {text:"Le Premier ministre", correct:true},
+        {text:"Le président de la République", correct:false},
+        {text:"Le président du Sénat", correct:false},
+        {text:"Le garde des Sceaux", correct:false},
+      ],
+      explain:"Le chef du Gouvernement est le Premier ministre."
+    },
+    { q:"Combien y a-t-il de régions en France ?",
+      answers:[
+        {text:"18 (dont 5 en Outre-mer)", correct:true},
+        {text:"13 (en comptant l’Outre-mer)", correct:false},
+        {text:"22 (avant la réforme)", correct:false},
+        {text:"101 (comme les départements)", correct:false},
+      ],
+      explain:"La France compte 18 régions au total (métropole + Outre-mer)."
+    },
+    { q:"Quel est le rôle du Défenseur des droits ?",
+      answers:[
+        {text:"Défendre les droits des usagers et lutter contre les discriminations (autorité indépendante)", correct:true},
+        {text:"Voter la loi à la place du Parlement", correct:false},
+        {text:"Diriger la police nationale", correct:false},
+        {text:"Représenter l’État dans le département", correct:false},
+      ],
+      explain:"Le Défenseur des droits aide et oriente les personnes et veille au respect des droits."
+    },
+    { q:"Depuis quand l'euro est-elle la monnaie unique ?",
+      answers:[
+        {text:"2002 (mise en circulation des pièces et billets)", correct:true},
+        {text:"2000 (année de transition)", correct:false},
+        {text:"1995 (signature de Maastricht)", correct:false},
+        {text:"2010 (après la crise financière)", correct:false},
+      ],
+      explain:"L’euro existe depuis 1999 (comptabilité), mais devient monnaie au quotidien en 2002 (pièces/billets)."
+    },
+    { q:"Quel est le rôle principal du département ?",
+      answers:[
+        {text:"La solidarité et l’action sociale (aide sociale, collèges, routes…)", correct:true},
+        {text:"La diplomatie et la défense nationale", correct:false},
+        {text:"La politique monétaire", correct:false},
+        {text:"La justice pénale", correct:false},
+      ],
+      explain:"Le département a des compétences fortes en action sociale/solidarité (et infrastructures, collèges…)."
+    },
+    { q:"Quel est le rôle principal des communes ?",
+      answers:[
+        {text:"Gérer les services de proximité (état civil, écoles primaires, urbanisme local…)", correct:true},
+        {text:"Gérer la monnaie nationale", correct:false},
+        {text:"Voter les lois nationales", correct:false},
+        {text:"Négocier les traités européens", correct:false},
+      ],
+      explain:"La commune gère de nombreux services de proximité et l’administration locale."
+    },
+    { q:"Combien de communes environ existe-t-il en France ?",
+      answers:[
+        {text:"Environ 35 000", correct:true},
+        {text:"Environ 3 500", correct:false},
+        {text:"Environ 100 000", correct:false},
+        {text:"Environ 10 000", correct:false},
+      ],
+      explain:"La France compte un très grand nombre de communes : autour de 35 000 (ordre de grandeur)."
+    },
+    { q:"Quel traité concerne la construction de l'Union européenne ?",
+      answers:[
+        {text:"Le traité de Rome (1957)", correct:true},
+        {text:"Le traité de Versailles (1919)", correct:false},
+        {text:"Le traité de Nice (2001) – création de l’UE", correct:false},
+        {text:"Le traité de Schengen (création de l’euro)", correct:false},
+      ],
+      explain:"Le traité de Rome (1957) fonde la CEE, étape majeure de la construction européenne."
+    },
+    { q:"Quel État a quitté l'Union européenne en 2020 ?",
+      answers:[
+        {text:"Le Royaume-Uni", correct:true},
+        {text:"La Norvège", correct:false},
+        {text:"La Suisse", correct:false},
+        {text:"L’Islande", correct:false},
+      ],
+      explain:"Le Royaume-Uni a quitté l’UE (Brexit) en 2020."
+    },
+    { q:"Quelle est la devise de l’Union européenne ?",
+      answers:[
+        {text:"Unie dans la diversité", correct:true},
+        {text:"Liberté, Égalité, Fraternité", correct:false},
+        {text:"In varietate concordia (devise officielle actuelle)", correct:false},
+        {text:"Paix et prospérité pour tous", correct:false},
+      ],
+      explain:"La devise officielle est « Unie dans la diversité »."
+    },
+    { q:"Quel est l'hymne de l'Union européenne ?",
+      answers:[
+        {text:"L’Ode à la joie (Beethoven)", correct:true},
+        {text:"La Marseillaise", correct:false},
+        {text:"God Save the King", correct:false},
+        {text:"L’Internationale", correct:false},
+      ],
+      explain:"L’hymne européen est l’Ode à la joie (final de la 9e symphonie de Beethoven)."
+    },
+    { q:"De quoi est composé le drapeau européen ?",
+      answers:[
+        {text:"Douze étoiles en cercle", correct:true},
+        {text:"Vingt-sept étoiles (une par État membre)", correct:false},
+        {text:"Douze bandes horizontales", correct:false},
+        {text:"Un aigle et une étoile centrale", correct:false},
+      ],
+      explain:"Le drapeau européen a 12 étoiles (symbolique), pas lié au nombre d’États."
+    },
+    { q:"De quelle couleur est le drapeau européen ?",
+      answers:[
+        {text:"Bleu avec des étoiles jaunes/or", correct:true},
+        {text:"Blanc avec des étoiles bleues", correct:false},
+        {text:"Rouge avec des étoiles jaunes", correct:false},
+        {text:"Vert avec des étoiles blanches", correct:false},
+      ],
+      explain:"Fond bleu, étoiles jaunes/or."
+    },
+    { q:"En quelle année le traité de Maastricht, qui marque la fondation de l'Union européenne, a-t-il été signé ?",
+      answers:[
+        {text:"1992", correct:true},
+        {text:"1989", correct:false},
+        {text:"1995", correct:false},
+        {text:"2004", correct:false},
+      ],
+      explain:"Le traité de Maastricht est signé en 1992 (entrée en vigueur en 1993)."
+    },
+    { q:"Où est le siège du Parlement européen ?",
+      answers:[
+        {text:"Strasbourg (siège officiel des sessions plénières)", correct:true},
+        {text:"Luxembourg uniquement", correct:false},
+        {text:"Bruxelles uniquement", correct:false},
+        {text:"Berlin", correct:false},
+      ],
+      explain:"Le siège officiel du Parlement européen est à Strasbourg (même si des activités ont aussi lieu à Bruxelles)."
+    },
+    { q:"Où est le siège de la Commission européenne ?",
+      answers:[
+        {text:"Bruxelles", correct:true},
+        {text:"Strasbourg", correct:false},
+        {text:"Luxembourg", correct:false},
+        {text:"Rome", correct:false},
+      ],
+      explain:"La Commission européenne siège à Bruxelles."
+    },
+    { q:"Quel État n'est pas membre de l'Union européenne ?",
+      answers:[
+        {text:"La Suisse", correct:true},
+        {text:"L’Espagne", correct:false},
+        {text:"L’Allemagne", correct:false},
+        {text:"L’Italie", correct:false},
+      ],
+      explain:"La Suisse n’est pas membre de l’UE."
+    },
+    { q:"Quand célèbre-t-on la journée de l'Europe ?",
+      answers:[
+        {text:"Le 9 mai", correct:true},
+        {text:"Le 1er janvier", correct:false},
+        {text:"Le 14 juillet", correct:false},
+        {text:"Le 11 novembre", correct:false},
+      ],
+      explain:"La Journée de l’Europe est le 9 mai (déclaration Schuman)."
+    },
+    { q:"À quelle fréquence les élections européennes sont-elles organisées ?",
+      answers:[
+        {text:"Tous les 5 ans", correct:true},
+        {text:"Tous les 4 ans", correct:false},
+        {text:"Tous les 6 ans", correct:false},
+        {text:"Tous les 7 ans", correct:false},
+      ],
+      explain:"Les élections européennes ont lieu tous les 5 ans."
+    },
+    { q:"Quelle condition est nécessaire pour voter aux élections européennes ?",
+      answers:[
+        {text:"Être citoyen de l’UE, avoir 18 ans et être inscrit sur les listes", correct:true},
+        {text:"Être Français uniquement", correct:false},
+        {text:"Avoir un passeport européen obligatoire", correct:false},
+        {text:"Être résident en Europe depuis 10 ans", correct:false},
+      ],
+      explain:"En France, il faut être citoyen UE, majeur, et inscrit sur les listes électorales."
+    },
+    { q:"Quel pays est un pays fondateur de l'Union européenne ?",
+      answers:[
+        {text:"La France", correct:true},
+        {text:"La Croatie", correct:false},
+        {text:"La Pologne", correct:false},
+        {text:"La Suède", correct:false},
+      ],
+      explain:"La France fait partie des pays fondateurs (avec Allemagne, Italie, Belgique, Pays-Bas, Luxembourg)."
+    },
+  ];
+
+  // Mélange global des réponses au démarrage (stable pendant la tentative)
+  function buildAllShuffles() {
+    return QUESTIONS.map(q => shuffle(q.answers));
+  }
+
+  const state = {
+    i: 0,
+    selected: Array(QUESTIONS.length).fill(null),
+    checked: Array(QUESTIONS.length).fill(false),
+    shuffledAnswers: buildAllShuffles(),
+  };
+
+  const el = {
+    counter: document.getElementById("counter"),
+    scoreLive: document.getElementById("scoreLive"),
+    bar: document.getElementById("bar"),
+    questionText: document.getElementById("questionText"),
+    answersForm: document.getElementById("answersForm"),
+    prevBtn: document.getElementById("prevBtn"),
+    checkBtn: document.getElementById("checkBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    feedback: document.getElementById("feedback"),
+    feedbackTitle: document.getElementById("feedbackTitle"),
+    feedbackExplain: document.getElementById("feedbackExplain"),
+    feedbackMore: document.getElementById("feedbackMore"),
+    summaryCard: document.getElementById("summaryCard"),
+    finalScore: document.getElementById("finalScore"),
+    restartBtn: document.getElementById("restartBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    resetTopBtn: document.getElementById("resetTopBtn"),
+    reviewBtn: document.getElementById("reviewBtn"),
+    reviewList: document.getElementById("reviewList")
+  };
+
+  function ensureShuffled(idx) { return state.shuffledAnswers[idx]; }
+
+  function isCorrect(idx) {
+    const shuffled = ensureShuffled(idx);
+    const chosen = state.selected[idx];
+    if (chosen === null) return false;
+    return shuffled[chosen]?.correct === true;
+  }
+
+  function score() {
+    let s = 0;
+    for (let k = 0; k < QUESTIONS.length; k++) {
+      if (state.checked[k] && isCorrect(k)) s++;
+    }
+    return s;
+  }
+
+  function correctIndex(idx) {
+    const shuffled = ensureShuffled(idx);
+    return shuffled.findIndex(a => a.correct);
+  }
+
+  
+  function applyAnswerClasses(idx){
+    const labels = [...el.answersForm.querySelectorAll("label.answer")];
+    const chosen = state.selected[idx];
+    const checked = state.checked[idx];
+    const cIdx = correctIndex(idx);
+
+    labels.forEach((lab, optIndex) => {
+      lab.classList.remove("selected","correct","wrong");
+      if (!checked && chosen === optIndex) lab.classList.add("selected");
+      if (checked){
+        if (optIndex === cIdx) lab.classList.add("correct");
+        if (chosen === optIndex && chosen !== cIdx) lab.classList.add("wrong");
+      }
+    });
+  }
+
+function render() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const shuffled = ensureShuffled(idx);
+
+    el.counter.textContent = `Question ${idx + 1} / ${QUESTIONS.length}`;
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.bar.style.width = `${((idx) / Math.max(1, QUESTIONS.length - 1)) * 100}%`;
+
+    el.questionText.textContent = q.q;
+    el.answersForm.innerHTML = "";
+
+    shuffled.forEach((ans, optIndex) => {
+      const id = `q${idx}_a${optIndex}`;
+
+      const label = document.createElement("label");
+      label.className = "answer";
+      label.setAttribute("for", id);
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "answer";
+      input.id = id;
+      input.value = optIndex;
+      input.checked = (state.selected[idx] === optIndex);
+      input.disabled = state.checked[idx];
+
+      input.addEventListener("change", () => {
+        state.selected[idx] = optIndex;
+        
+        applyAnswerClasses(idx);
+el.checkBtn.disabled = false;
+        el.nextBtn.disabled = true;
+        hideFeedback();
+      });
+
+      const key = document.createElement("span");
+      key.className = "optkey";
+      key.textContent = (LETTERS[optIndex] ?? "").toString();
+
+      const span = document.createElement("span");
+      span.textContent = ans.text;
+
+      label.appendChild(input);
+      label.appendChild(key);
+      label.appendChild(span);
+      el.answersForm.appendChild(label);
+    });
+
+    el.prevBtn.disabled = (idx === 0);
+    el.checkBtn.disabled = (state.selected[idx] === null || state.checked[idx]);
+    el.nextBtn.disabled = !state.checked[idx];
+
+    if (state.checked[idx]) showFeedback();
+    else hideFeedback();
+  }
+
+  function showFeedback() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+
+    const chosen = state.selected[idx];
+    const ok = isCorrect(idx);
+    cqSfx(ok ? 'correct' : 'wrong');
+
+    const cIdx = correctIndex(idx);
+    const correctLetter = LETTERS[cIdx] ?? "—";
+    const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+
+    el.feedback.className = "feedback " + (ok ? "good" : "bad");
+    el.feedback.style.display = "block";
+    el.feedbackTitle.textContent = ok ? "✅ Bonne réponse" : "❌ Mauvaise réponse";
+    el.feedbackExplain.textContent = q.explain;
+    el.feedbackMore.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter}`;
+  }
+
+  function hideFeedback() {
+    el.feedback.style.display = "none";
+    el.feedback.className = "feedback";
+    el.feedbackTitle.textContent = "";
+    el.feedbackExplain.textContent = "";
+    el.feedbackMore.textContent = "";
+  }
+
+  function check() {
+    const idx = state.i;
+    if (state.selected[idx] === null) return;
+
+    state.checked[idx] = true;
+    [...el.answersForm.querySelectorAll("input")].forEach(inp => inp.disabled = true);
+
+    
+
+    applyAnswerClasses(idx);
+showFeedback();
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.checkBtn.disabled = true;
+    el.nextBtn.disabled = false;
+
+    if (state.checked.every(Boolean)) showSummary();
+  }
+
+  function next() {
+    if (state.i < QUESTIONS.length - 1) {
+      state.i++;
+      render();
+    } else {
+      showSummary();
+    }
+  }
+
+  function prev() {
+    if (state.i > 0) {
+      state.i--;
+      render();
+    }
+  }
+
+  function showSummary() {
+    const s = score();
+    el.finalScore.textContent = `Score final : ${s} / ${QUESTIONS.length}`;
+    el.summaryCard.style.display = "block";
+    el.summaryCard.classList.remove("summary");
+    el.summaryCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    try { civiquizRecord(score(), QUESTIONS.length); } catch(e) {}
+
+  }
+
+  function restart() {
+    state.i = 0;
+    state.selected.fill(null);
+    state.checked.fill(false);
+    state.shuffledAnswers = buildAllShuffles(); // re-mélange complet
+    el.reviewList.style.display = "none";
+    el.reviewBtn.textContent = "Revoir les réponses";
+    el.summaryCard.style.display = "none";
+    hideFeedback();
+    render();
+  }
+
+  function resetQuiz() {
+    if (!confirm("Remettre le QCM à zéro ? (Toutes les réponses seront effacées)")) return;
+    restart();
+  }
+
+  function toggleReview() {
+    const isHidden = (el.reviewList.style.display === "none");
+    if (!isHidden) {
+      el.reviewList.style.display = "none";
+      el.reviewBtn.textContent = "Revoir les réponses";
+      return;
+    }
+
+    el.reviewList.innerHTML = "";
+    QUESTIONS.forEach((q, idx) => {
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const ok = state.checked[idx] && isCorrect(idx);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ok ? "ok" : "ko");
+      badge.textContent = ok ? "OK" : "À revoir";
+
+      const title = document.createElement("strong");
+      title.textContent = `Q${idx+1}. ${q.q}`;
+
+      meta.appendChild(badge);
+      meta.appendChild(title);
+
+      const chosen = state.selected[idx];
+      const cIdx = correctIndex(idx);
+      const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+      const correctLetter = LETTERS[cIdx] ?? "—";
+
+      const p = document.createElement("p");
+      p.style.margin = "8px 0 0";
+      p.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter} — ${q.explain}`;
+
+      li.appendChild(meta);
+      li.appendChild(p);
+      el.reviewList.appendChild(li);
+    });
+
+    el.reviewList.style.display = "grid";
+    el.reviewBtn.textContent = "Masquer la revue";
+  }
+
+  el.checkBtn.addEventListener("click", check);
+  el.nextBtn.addEventListener("click", next);
+  el.prevBtn.addEventListener("click", prev);
+  el.restartBtn.addEventListener("click", restart);
+  el.resetBtn.addEventListener("click", resetQuiz);
+  el.resetTopBtn.addEventListener("click", resetQuiz);
+  el.reviewBtn.addEventListener("click", toggleReview);
+
+  // Vérif rapide
+  console.log("Nombre de questions:", QUESTIONS.length);
+
+  render();
+
+  function _cqTodayKey(){
+    const d=new Date();
+    const yyyy=d.getFullYear(), mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function _cqGetStore(){ try{ return JSON.parse(localStorage.getItem('civiquiz_store')||'{}'); } catch(e){ return {}; } }
+  function _cqSetStore(obj){ localStorage.setItem('civiquiz_store', JSON.stringify(obj)); }
+  function _cqBumpStreak(store){
+    const t=_cqTodayKey();
+    const last=store.lastPlayDate;
+    if(!last){ store.streak=1; store.lastPlayDate=t; return; }
+    if(last===t) return;
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    store.streak = (last===yk) ? (store.streak||1)+1 : 1;
+    store.lastPlayDate=t;
+  }
+  function civiquizRecord(score, total){
+    const store=_cqGetStore();
+    store.xp = store.xp || 0;
+    store[CIVIQUIZ_LEVEL] = store[CIVIQUIZ_LEVEL] || {};
+    const mod = store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] || { attempts:0, bestScore:null, totalQuestions: total };
+    mod.attempts = (mod.attempts||0) + 1;
+    mod.totalQuestions = total;
+    mod.lastScore = score;
+    mod.lastAt = Date.now();
+    if(mod.bestScore==null || score > mod.bestScore) mod.bestScore = score;
+
+    store.xp += 10 + (2 * score);
+    _cqBumpStreak(store);
+    store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] = mod;
+    // V3: badges
+    cqUpdateBadgesLocal(store);
+    _cqSetStore(store);
+  }
+  function civiquizRecordMistakes() {
+    try {
+      const store = _cqGetStore();
+      store.mistakes = store.mistakes || [];
+      const existing = new Set(store.mistakes.map(m => m.id));
+      const now = Date.now();
+
+      for (let k = 0; k < QUESTIONS.length; k++) {
+        if (!state.checked[k]) continue;
+        const shuffled = ensureShuffled(k);
+        const chosen = state.selected[k];
+        const ok = (chosen !== null) && (shuffled[chosen]?.correct === true);
+        if (ok) continue;
+
+        const correct = shuffled.find(a => a.correct)?.text || "";
+        const chosenText = (chosen !== null ? (shuffled[chosen]?.text || "") : "");
+        const id = "CR-institutions-" + String(k+1).padStart(3,'0');
+
+        if (!existing.has(id)) {
+          store.mistakes.unshift({
+            id,
+            level: "CR",
+            module: "institutions",
+            q: QUESTIONS[k].q,
+            correct,
+            chosen: chosenText,
+            explain: QUESTIONS[k].explain || "",
+            at: now
+          });
+          existing.add(id);
+        }
+      }
+
+      store.mistakes = store.mistakes.slice(0, 250);
+      _cqSetStore(store);
+    } catch(e) {
+      console.warn("Mistakes record failed", e);
+    }
+  }
+
+
+  window.addEventListener('load', ()=>{
+    if(location.hash === '#reset'){
+      setTimeout(()=>{
+        try{
+          const btn=document.getElementById('resetTopBtn') || document.getElementById('resetBtn');
+          if(btn) btn.click();
+        }catch(e){}
+      }, 250);
+    }
+  });
+
+</script>
+</body>
+</html>

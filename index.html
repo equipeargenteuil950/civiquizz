@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>CiviQuiz — Parcours Citoyen</title>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo">CQ</div>
+        <div>
+          <h1>Parcours Citoyen</h1>
+          <p>Entraînement aux questions civiques — CR &amp; CSP • Progression + mode examen</p>
+        </div>
+      </div>
+
+      <!-- (V6) Boutons d'accès retirés ici : on garde une UI plus clean.
+           L'accès se fait via les cartes + la barre de navigation en bas. -->
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h2>Choisis ton parcours</h2>
+      <p class="muted">Deux parcours, même esprit : apprendre vite, s’entraîner souvent, progresser vraiment.</p>
+
+      <div class="pathGrid" style="margin-top:12px">
+        <div class="pathCard" id="pathCR">
+          <div class="pathHeader">
+            <div class="pathBadge">CR</div>
+            <div style="min-width:0">
+              <h3 style="margin:0">Carte de Résident (CR)</h3>
+              <p class="muted" style="margin:4px 0 0">Parcours complet + suivi précis. Idéal pour viser un très bon score.</p>
+            </div>
+          </div>
+
+          <div class="pathMeta">
+            <span class="miniKpi">Tentatives : <b data-level="CR" data-field="attemptsTotal">0</b></span>
+            <span class="miniKpi">Meilleur : <b data-level="CR" data-field="bestOverall">—</b></span>
+            <span class="miniKpi">Progression : <b data-level="CR" data-field="progress">0%</b></span>
+          </div>
+
+          <div class="pathSteps">
+            <div class="stepRow"><span class="stepDot" data-level="CR" data-step="qcm01"></span><span class="stepLbl">Principes &amp; valeurs</span><span class="stepSub" data-level="CR" data-step-sub="qcm01">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CR" data-step="qcm03"></span><span class="stepLbl">Droits &amp; devoirs</span><span class="stepSub" data-level="CR" data-step-sub="qcm03">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CR" data-step="qcm02"></span><span class="stepLbl">Institutions &amp; politique</span><span class="stepSub" data-level="CR" data-step-sub="qcm02">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CR" data-step="qcm04"></span><span class="stepLbl">Histoire, géographie, culture</span><span class="stepSub" data-level="CR" data-step-sub="qcm04">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CR" data-step="qcm05"></span><span class="stepLbl">Vivre dans la société</span><span class="stepSub" data-level="CR" data-step-sub="qcm05">—</span></div>
+          </div>
+
+          <div class="btnrow" style="margin-top:12px">
+            <a class="btn" href="cr/index.html">Ouvrir le parcours CR</a>
+            <a class="btn secondary" href="exam.html?level=CR&autostart=0">Examen CR</a>
+          </div>
+        </div>
+
+        <div class="pathCard" id="pathCSP">
+          <div class="pathHeader">
+            <div class="pathBadge">CSP</div>
+            <div style="min-width:0">
+              <h3 style="margin:0">Carte de séjour pluriannuelle (CSP)</h3>
+              <p class="muted" style="margin:4px 0 0">Révision efficace par thèmes. Parfait en répétition rapide.</p>
+            </div>
+          </div>
+
+          <div class="pathMeta">
+            <span class="miniKpi">Tentatives : <b data-level="CSP" data-field="attemptsTotal">0</b></span>
+            <span class="miniKpi">Meilleur : <b data-level="CSP" data-field="bestOverall">—</b></span>
+            <span class="miniKpi">Progression : <b data-level="CSP" data-field="progress">0%</b></span>
+          </div>
+
+          <div class="pathSteps">
+            <div class="stepRow"><span class="stepDot" data-level="CSP" data-step="qcm01"></span><span class="stepLbl">Principes &amp; valeurs</span><span class="stepSub" data-level="CSP" data-step-sub="qcm01">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CSP" data-step="qcm03"></span><span class="stepLbl">Droits &amp; devoirs</span><span class="stepSub" data-level="CSP" data-step-sub="qcm03">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CSP" data-step="qcm02"></span><span class="stepLbl">Institutions &amp; politique</span><span class="stepSub" data-level="CSP" data-step-sub="qcm02">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CSP" data-step="qcm04"></span><span class="stepLbl">Histoire, géographie, culture</span><span class="stepSub" data-level="CSP" data-step-sub="qcm04">—</span></div>
+            <div class="stepRow"><span class="stepDot" data-level="CSP" data-step="qcm05"></span><span class="stepLbl">Vivre dans la société</span><span class="stepSub" data-level="CSP" data-step-sub="qcm05">—</span></div>
+          </div>
+
+          <div class="btnrow" style="margin-top:12px">
+            <a class="btn" href="csp/index.html">Ouvrir le parcours CSP</a>
+            <a class="btn secondary" href="exam.html?level=CSP&autostart=0">Examen CSP</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="shortcutCard" style="margin-top:14px">
+        <div class="shortcutTop">
+          <div>
+            <h3 style="margin:0">Raccourcis</h3>
+            <p class="muted" style="margin:4px 0 0">Des modes courts et ciblés (faiblesses, défi, simulation).</p>
+          </div>
+          <div class="seg" role="group" aria-label="Choix du niveau">
+            <button class="segBtn isOn" type="button" data-shortcut-level="CR">CR</button>
+            <button class="segBtn" type="button" data-shortcut-level="CSP">CSP</button>
+          </div>
+        </div>
+
+        <div class="shortcutGrid">
+          <a class="shortcut" data-shortcut-link="weak" href="exam.html?preset=weak&level=CR&count=15&autostart=0">
+            <div class="sIco">🧠</div>
+            <div>
+              <div class="sTitle">Mes faiblesses</div>
+              <div class="muted">Ratées • hésitantes • jamais vues.</div>
+            </div>
+          </a>
+          <a class="shortcut" data-shortcut-link="daily" href="exam.html?preset=daily&level=CR&count=10&autostart=0">
+            <div class="sIco">🎯</div>
+            <div>
+              <div class="sTitle">Défi du jour</div>
+              <div class="muted">10 questions + bonus XP.</div>
+            </div>
+          </a>
+          <a class="shortcut" data-shortcut-link="sim" href="exam.html?preset=sim&level=CR&count=40&mode=end&autostart=0">
+            <div class="sIco">⏱️</div>
+            <div>
+              <div class="sTitle">Simulation</div>
+              <div class="muted">Strict : chrono • résultat final.</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Ton entraînement (sur cet appareil)</h2>
+      <p class="muted">Série, XP, meilleurs scores et badges sont enregistrés localement dans ton navigateur.</p>
+
+      <div class="kpi">
+        <span class="kpiBox"><span class="k">Série (jours)</span><span class="v" data-kpi="streak">0</span></span>
+        <span class="kpiBox"><span class="k">XP</span><span class="v" data-kpi="xp">0</span></span>
+        <span class="kpiBox"><span class="k">Meilleur global</span><span class="v" data-kpi="bestOverall">—</span></span>
+      </div>
+
+      <div class="btnrow" style="margin-top:12px">
+        <a class="btn secondary" href="admin.html">🛠️ Admin (test)</a>
+        <a class="btn secondary" href="bank.html">🗂️ Banque commune</a>
+        <a class="btn secondary" href="review.html">🧠 Réviser mes erreurs</a>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Ressource officielle</h2>
+      <p class="muted">
+        Les cours officiels (OFII) sont consultables ici :
+        <a href="https://www.immigration.interieur.gouv.fr/Integration-et-Acces-a-la-nationalite/Contrat-d-integration-republicaine" target="_blank" rel="noopener">site du Ministère de l’Intérieur</a>.
+        <br/>Ce site d’entraînement a été créé par <b>Miles Christi</b>.
+      </p>
+    </section>
+  </main>
+
+  <script src="assets/app.js?v=6.1"></script>
+  <script>
+  function renderParcours(){
+    const store = getStore();
+    if (typeof renderGlobalKPIs === 'function') renderGlobalKPIs();
+
+    ['CR','CSP'].forEach(level=>{
+      const mods = getLevelMods(store, level);
+      const moduleIds = ['qcm01','qcm03','qcm02','qcm04','qcm05'];
+
+      let attemptsTotal = 0;
+      let bestOverallPct = null;
+      let bestOverallText = '—';
+      let doneCount = 0;
+
+      moduleIds.forEach(id=>{
+        const m = mods[id] || {};
+        const best = m.bestScore;
+        const total = m.totalQuestions;
+        const attempts = m.attempts || 0;
+        attemptsTotal += attempts;
+
+        const sub = document.querySelector(`[data-level="${level}"][data-step-sub="${id}"]`);
+        if(sub){
+          // Mini résumé volontairement simple (évite l'affichage « bizarre » si une donnée manque)
+          sub.textContent = (best!=null && total) ? `${best}/${total} • ${attempts} tentative${attempts>1?'s':''}` : (attempts ? `${attempts} tentative${attempts>1?'s':''}` : '—');
+        }
+
+        const dot = document.querySelector(`[data-level="${level}"][data-step="${id}"]`);
+        if(dot){
+          dot.classList.remove('done','lock');
+          if(best!=null && total){
+            const pct = best/total;
+            if(pct >= 0.8){ dot.classList.add('done'); doneCount++; }
+            else dot.classList.add('lock');
+            if(bestOverallPct==null || pct > bestOverallPct){
+              bestOverallPct = pct;
+              bestOverallText = `${best}/${total} (${Math.round(pct*100)}%)`;
+            }
+          }else{
+            dot.classList.add('lock');
+          }
+        }
+      });
+
+      const attemptsEl = document.querySelector(`[data-level="${level}"][data-field="attemptsTotal"]`);
+      const bestEl = document.querySelector(`[data-level="${level}"][data-field="bestOverall"]`);
+      const progEl = document.querySelector(`[data-level="${level}"][data-field="progress"]`);
+
+      if(attemptsEl) attemptsEl.textContent = attemptsTotal;
+      if(bestEl) bestEl.textContent = bestOverallText;
+      if(progEl) progEl.textContent = `${Math.round((doneCount/moduleIds.length)*100)}%`;
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', renderParcours);
+  window.addEventListener('cq_store_updated', renderParcours);
+  </script>
+
+  <nav class="bottom-nav">
+    <a class="nav-item" data-nav="home" href="index.html">🏠<span>Accueil</span></a>
+    <a class="nav-item" data-nav="cr" href="cr/index.html">🟦<span>CR</span></a>
+    <a class="nav-item" data-nav="csp" href="csp/index.html">🟩<span>CSP</span></a>
+    <a class="nav-item" data-nav="exam" href="exam.html">⏱️<span>Examen</span></a>
+    <a class="nav-item" data-nav="bank" href="bank.html">🗂️<span>Banque</span></a>
+    <a class="nav-item" data-nav="badges" href="badges.html">🏆<span>Badges</span></a>
+    <a class="nav-item" data-nav="review" href="review.html">🧠<span>Erreurs</span></a>
+  </nav>
+</body>
+</html>

@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QCM (CSP) – Vivre dans la société française</title>
+  <style>
+    :root { --radius: 14px; --pad: 16px; --max: 920px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#f6f7fb; color:#111; }
+    header { background:#0b3d91; color:#fff; padding: 18px; }
+    header .wrap, main .wrap { max-width: var(--max); margin: 0 auto; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; opacity:.9; font-size: 14px; }
+    main { padding: 18px; }
+    .card { background:#fff; border-radius: var(--radius); padding: var(--pad); box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .row { display:flex; gap: 12px; flex-wrap: wrap; align-items:center; }
+    .spacer { flex: 1; }
+    .pill { font-size: 12px; background:#eef2ff; padding: 6px 10px; border-radius: 999px; }
+    .progress { height: 10px; background:#e9ecf5; border-radius: 999px; overflow:hidden; }
+    .progress > div { height: 100%; width: 0%; background:#2b6cb0; transition: width .25s ease; }
+    h2 { font-size: 18px; margin: 10px 0 10px; }
+    .question { font-size: 16px; margin: 8px 0 14px; }
+    .answers { display: grid; gap: 10px; }
+    label.answer {
+      display:flex; gap: 10px; align-items:flex-start;
+      border: 1px solid #e6e8f0; border-radius: 12px; padding: 10px 12px; cursor:pointer;
+      transition: transform .05s ease, border-color .15s ease, background .15s ease;
+      background: #fff;
+    }
+    label.answer:hover { border-color:#c7d2fe; background:#f8fafc; }
+    input[type="radio"] { margin-top: 2px; }
+    .btn {
+      border: 0; background:#111827; color:#fff; padding: 10px 14px; border-radius: 12px;
+      cursor:pointer; font-weight: 600;
+    }
+    .btn.secondary { background:#e5e7eb; color:#111; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .feedback {
+      margin-top: 14px; border-radius: 12px; padding: 12px;
+      border: 1px solid #e6e8f0; background:#fafafa; display:none;
+    }
+    .feedback.good { border-color:#86efac; background:#f0fdf4; }
+    .feedback.bad { border-color:#fca5a5; background:#fef2f2; }
+    .feedback .title { font-weight: 800; margin-bottom: 6px; }
+    .explain { margin: 0; line-height: 1.4; }
+    .small { font-size: 12px; color:#4b5563; }
+    .summary { display:none; }
+    .summary h2 { margin-top: 0; }
+    .list { margin: 10px 0 0; padding: 0; list-style:none; display:grid; gap:10px; }
+    .item { border: 1px solid #e6e8f0; border-radius: 12px; padding: 10px 12px; background:#fff; }
+    .item .meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge { font-size: 12px; padding: 4px 8px; border-radius:999px; background:#eef2ff; }
+    .badge.ok { background:#dcfce7; }
+    .badge.ko { background:#fee2e2; }
+    footer { padding: 18px; text-align:center; color:#6b7280; font-size: 12px; }
+    code.kbd { background:#111827; color:#fff; padding: 2px 6px; border-radius: 6px; }
+  
+    /* --- UI "jeu" : 2 colonnes + badge A/B/C/D --- */
+    @media (min-width: 820px){
+      .answers{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .answers{ grid-template-columns: 1fr; }
+    .optkey{
+      display:inline-flex; align-items:center; justify-content:center;
+      width: 28px; height: 28px; min-width:28px;
+      border-radius: 999px;
+      background:#111827; color:#fff;
+      font-weight:800; font-size:12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.10);
+      margin-top: 1px;
+    }
+    label.answer{ align-items:center; }
+    label.answer span:last-child{ min-width:0; } /* évite les débordements */
+    
+
+    /* ✅ Style “jeu” + sélection très visible + 2 colonnes sur écran large */
+    .answers { display:grid; gap: 12px; }
+    @media (min-width: 920px){ .answers { grid-template-columns: 1fr 1fr; } }
+    label.answer { position: relative; }
+    label.answer.selected { border-color:#60a5fa; background:#eff6ff; box-shadow: 0 0 0 3px rgba(96,165,250,.22) inset; }
+    label.answer.correct  { border-color:#22c55e; background:#ecfdf5; }
+    label.answer.wrong    { border-color:#ef4444; background:#fef2f2; }
+    label.answer.selected .optkey { background:#60a5fa; color:#fff; border-color: transparent; }
+    label.answer.correct  .optkey { background:#22c55e; color:#fff; border-color: transparent; }
+    label.answer.wrong    .optkey { background:#ef4444; color:#fff; border-color: transparent; }
+
+</style>
+</head>
+<body>
+  <div style="background:#0b3d91;color:#fff;padding:10px 14px;">
+    <div style="max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <strong style="font-size:13px;">CiviQuiz</strong>
+      <span style="opacity:.9;font-size:13px;">• CSP • Vivre en France</span>
+      <span style="flex:1;"></span>
+      <a href="../../csp/index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">← Modules</a>
+      <a href="../../index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">Accueil</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <h1>QCM (CSP) – Vivre dans la société française</h1>
+      <p>Interactif • 31 questions • Correction + explications • Réponses mélangées (au démarrage)</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card" id="quizCard">
+        <div class="row">
+          <span class="pill" id="counter">Question 1</span>
+          <span class="pill" id="scoreLive">Score : 0</span>
+          <div class="spacer"></div>
+          <button class="btn secondary" id="resetTopBtn" type="button">Remettre à zéro</button>
+          <button class="btn secondary" id="moduleTopBtn" type="button">Modules</button>
+          <button class="btn secondary" id="homeTopBtn" type="button">Accueil</button>
+          <span class="small">Astuce : valide puis passe à la suivante</span>
+        </div>
+
+        <div style="margin-top:12px" class="progress" aria-label="Progression">
+          <div id="bar"></div>
+        </div>
+
+        <h2>Question</h2>
+        <div class="question" id="questionText"></div>
+
+        <form id="answersForm" class="answers"></form>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+          <div class="spacer"></div>
+          <button class="btn" id="checkBtn" type="button" disabled>Valider</button>
+          <button class="btn secondary" id="nextBtn" type="button" disabled>Suivant →</button>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite">
+          <div class="title" id="feedbackTitle"></div>
+          <p class="explain" id="feedbackExplain"></p>
+          <p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="card summary" id="summaryCard" style="margin-top:16px">
+        <h2>Résultat</h2>
+        <p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+        <div class="row">
+          <button class="btn" id="restartBtn" type="button">Recommencer</button>
+          <button class="btn secondary" id="resetBtn" type="button">Remettre le QCM à zéro</button>
+          <button class="btn secondary" id="moduleBtn" type="button">Retour modules</button>
+          <button class="btn secondary" id="homeBtn" type="button">Accueil</button>
+          <button class="btn secondary" id="reviewBtn" type="button">Revoir les réponses</button>
+        </div>
+        <ul class="list" id="reviewList" style="display:none"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Fichier autonome : enregistre en <code class="kbd">qcm.html</code> puis ouvre-le dans ton navigateur.
+  </footer>
+
+<script>
+  
+  const CIVIQUIZ_LEVEL = "csp";
+  const CIVIQUIZ_MODULE = "vivre";
+  const CIVIQUIZ_MODULE_TITLE = "Vivre en France";
+function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const LETTERS = ["A","B","C","D"];
+
+  // ---------- V3: SFX + badge toast ----------
+  function cqBeep(freq=660, dur=0.08, vol=0.06){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      const ctx = cqBeep._ctx || (cqBeep._ctx = new AC());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value=freq; g.gain.value=vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }catch(e){}
+  }
+  function cqSfx(type){
+    if(type==='correct'){ cqBeep(740,0.07,0.06); try{navigator.vibrate && navigator.vibrate(18);}catch(e){} }
+    if(type==='wrong'){ cqBeep(220,0.10,0.05); try{navigator.vibrate && navigator.vibrate([22,18,22]);}catch(e){} }
+    if(type==='badge'){ cqBeep(880,0.06,0.06); setTimeout(()=>cqBeep(990,0.06,0.05),70); try{navigator.vibrate && navigator.vibrate([12,18,12,18,12]);}catch(e){} }
+  }
+  function cqToast(title, sub, ico='🏆'){
+    let host = document.querySelector('.toast-stack');
+    if(!host){
+      host = document.createElement('div');
+      host.className='toast-stack';
+      host.style.cssText='position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;';
+      document.body.appendChild(host);
+    }
+    const el=document.createElement('div');
+    el.className='toast badge';
+    el.style.cssText='width:min(360px,calc(100vw - 32px));background:linear-gradient(135deg,#111827,#0b3d91);color:#fff;border-radius:16px;padding:12px 12px;box-shadow:0 18px 60px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;';
+    el.innerHTML = `<div style="font-size:20px;line-height:1;margin-top:2px">${ico}</div><div><p style="font-weight:900;font-size:14px;margin:0">${title}</p>${sub?`<p style="opacity:.85;font-size:12px;margin:2px 0 0;line-height:1.2">${sub}</p>`:''}</div><span style="margin-left:auto;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800">+1</span>`;
+    host.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(-6px)'; el.style.transition='all .18s ease'; }, 3200);
+    setTimeout(()=>{ el.remove(); }, 3500);
+  }
+  const CQ_BADGE_INFO = {
+    first_play:{ico:'🎉',title:'Premier pas',desc:'Terminer un quiz (module) ou un examen'},
+    streak_3:{ico:'🔥',title:'Série 3 jours',desc:'Jouer 3 jours d’affilée'},
+    streak_10:{ico:'🔥',title:'Série 10 jours',desc:'Jouer 10 jours d’affilée'},
+    xp_200:{ico:'⭐',title:'200 XP',desc:'Atteindre 200 XP'},
+    xp_500:{ico:'⭐',title:'500 XP',desc:'Atteindre 500 XP'},
+    xp_1000:{ico:'⭐',title:'1000 XP',desc:'Atteindre 1000 XP'},
+    modules_5_perfect:{ico:'💎',title:'5 modules parfaits',desc:'Obtenir 100% sur les 5 modules d’un niveau'}
+  };
+  function cqAwardLocal(store, code){
+    store.badges = store.badges || {};
+    if(store.badges[code]) return false;
+    store.badges[code] = { at: Date.now() };
+    const info = CQ_BADGE_INFO[code];
+    if(info){
+      cqSfx('badge');
+      cqToast('Trophée débloqué : ' + info.title, info.desc, info.ico);
+    }
+    return true;
+  }
+  function cqUpdateBadgesLocal(store){
+    cqAwardLocal(store,'first_play');
+    if((store.streak||0) >= 3) cqAwardLocal(store,'streak_3');
+    if((store.streak||0) >= 10) cqAwardLocal(store,'streak_10');
+    if((store.xp||0) >= 200) cqAwardLocal(store,'xp_200');
+    if((store.xp||0) >= 500) cqAwardLocal(store,'xp_500');
+    if((store.xp||0) >= 1000) cqAwardLocal(store,'xp_1000');
+  }
+
+
+  // ✅ Questions + réponses (choix volontairement proches)
+  const QUESTIONS = [
+    { q:"Quel numéro d'urgence permet d'appeler le SAMU ?",
+      answers:[
+        {text:"15", correct:true},
+        {text:"112", correct:false},
+        {text:"17", correct:false},
+        {text:"18", correct:false},
+      ],
+      explain:"Le 15 permet d’appeler le SAMU (urgence médicale)."
+    },
+    { q:"Quel numéro d'urgence permet d'appeler les pompiers ?",
+      answers:[
+        {text:"18", correct:true},
+        {text:"15", correct:false},
+        {text:"17", correct:false},
+        {text:"114", correct:false},
+      ],
+      explain:"Le 18 permet d’appeler les sapeurs-pompiers (incendie/ secours)."
+    },
+    { q:"Après avoir obtenu le permis de conduire, que faut-il faire pour pouvoir conduire sa voiture ?",
+      answers:[
+        {text:"Assurer le véhicule (au minimum responsabilité civile)", correct:true},
+        {text:"Faire une visite médicale obligatoire", correct:false},
+        {text:"Demander une autorisation en mairie", correct:false},
+        {text:"Passer un second examen", correct:false},
+      ],
+      explain:"Un véhicule doit être assuré pour circuler (au minimum l’assurance responsabilité civile)."
+    },
+    { q:"À quelles conditions un mariage est-il reconnu juridiquement ?",
+      answers:[
+        {text:"Il est célébré à la mairie (mariage civil)", correct:true},
+        {text:"Il est célébré uniquement religieusement", correct:false},
+        {text:"Il est célébré devant témoins sans mairie", correct:false},
+        {text:"Il est déclaré sur les réseaux sociaux", correct:false},
+      ],
+      explain:"En France, seul le mariage civil célébré à la mairie a une valeur légale."
+    },
+    { q:"Quand faut-il déclarer son enfant au service d'état civil de la mairie ?",
+      answers:[
+        {text:"Dans les 5 jours suivant la naissance (en général)", correct:true},
+        {text:"Dans le mois suivant la naissance", correct:false},
+        {text:"Avant la naissance uniquement", correct:false},
+        {text:"Quand l’enfant entre à l’école", correct:false},
+      ],
+      explain:"La naissance se déclare à l’état civil de la mairie dans un délai légal (souvent 5 jours)."
+    },
+    { q:"Le travail non déclaré est :",
+      answers:[
+        {text:"Illégal (travail dissimulé)", correct:true},
+        {text:"Autorisé si c’est un petit job", correct:false},
+        {text:"Autorisé si payé en espèces", correct:false},
+        {text:"Obligatoire pour les étudiants", correct:false},
+      ],
+      explain:"Travailler sans déclaration est illégal et expose à des sanctions."
+    },
+    { q:"Que doit faire un employeur pour fixer un salaire ?",
+      answers:[
+        {text:"Respecter la loi, le contrat et au minimum le SMIC (si applicable)", correct:true},
+        {text:"Fixer librement sans règle", correct:false},
+        {text:"S’aligner uniquement sur l’ancienneté", correct:false},
+        {text:"Demander l’accord de la préfecture", correct:false},
+      ],
+      explain:"Le salaire est fixé dans le cadre légal : contrat, SMIC, conventions collectives, etc."
+    },
+    { q:"Qu'est-ce que le SMIC ?",
+      answers:[
+        {text:"Le salaire minimum légal", correct:true},
+        {text:"Une prime de fin d’année", correct:false},
+        {text:"Un impôt", correct:false},
+        {text:"Une aide au logement", correct:false},
+      ],
+      explain:"Le SMIC est le Salaire Minimum Interprofessionnel de Croissance."
+    },
+    { q:"Quelle est la première démarche à réaliser pour chercher un emploi ?",
+      answers:[
+        {text:"S’inscrire à France Travail", correct:true},
+        {text:"Aller directement à l’inspection du travail", correct:false},
+        {text:"Demander un titre de séjour", correct:false},
+        {text:"Créer une entreprise", correct:false},
+      ],
+      explain:"La première démarche est généralement de s’inscrire à France Travail pour être accompagné."
+    },
+    { q:"Quelle est la durée légale du temps de travail par semaine ?",
+      answers:[
+        {text:"35 heures", correct:true},
+        {text:"39 heures", correct:false},
+        {text:"32 heures", correct:false},
+        {text:"40 heures", correct:false},
+      ],
+      explain:"La durée légale hebdomadaire est de 35h (avec possibilités d’heures supplémentaires)."
+    },
+    { q:"Qui est aidé par France Travail ?",
+      answers:[
+        {text:"Les personnes qui cherchent un emploi (demandeurs d’emploi)", correct:true},
+        {text:"Uniquement les étudiants", correct:false},
+        {text:"Uniquement les retraités", correct:false},
+        {text:"Uniquement les employeurs", correct:false},
+      ],
+      explain:"France Travail accompagne principalement les demandeurs d’emploi (et peut aussi aider les employeurs)."
+    },
+    { q:"Une personne étrangère en situation régulière peut créer son entreprise :",
+      answers:[
+        {text:"Oui, selon les conditions de son titre de séjour", correct:true},
+        {text:"Non, jamais", correct:false},
+        {text:"Oui, sans aucune démarche", correct:false},
+        {text:"Seulement si elle est fonctionnaire", correct:false},
+      ],
+      explain:"C’est possible, mais cela dépend du droit au travail/activité prévu par le titre de séjour."
+    },
+    { q:"Une femme peut-elle créer son entreprise ?",
+      answers:[
+        {text:"Oui, comme un homme", correct:true},
+        {text:"Non, seulement avec autorisation", correct:false},
+        {text:"Oui, uniquement si mariée", correct:false},
+        {text:"Oui, uniquement dans certains secteurs", correct:false},
+      ],
+      explain:"L’égalité femmes-hommes s’applique : une femme peut créer une entreprise."
+    },
+    { q:"À partir de quel âge un mineur peut-il travailler ?",
+      answers:[
+        {text:"16 ans (en règle générale)", correct:true},
+        {text:"14 ans sans condition", correct:false},
+        {text:"18 ans uniquement", correct:false},
+        {text:"12 ans avec accord parental", correct:false},
+      ],
+      explain:"En règle générale, le travail est possible à partir de 16 ans (avec exceptions encadrées)."
+    },
+    { q:"Auprès de quel organisme faut-il demander le remboursement des frais de santé ?",
+      answers:[
+        {text:"L’Assurance maladie (CPAM)", correct:true},
+        {text:"La mairie", correct:false},
+        {text:"La CAF", correct:false},
+        {text:"La préfecture", correct:false},
+      ],
+      explain:"Les remboursements de base passent par l’Assurance maladie (CPAM)."
+    },
+    { q:"Qu’est-ce qu’un numéro d’urgence ?",
+      answers:[
+        {text:"Un numéro gratuit pour joindre rapidement les secours", correct:true},
+        {text:"Un numéro payant réservé aux médecins", correct:false},
+        {text:"Un numéro pour prendre rendez-vous administratif", correct:false},
+        {text:"Un numéro de livraison", correct:false},
+      ],
+      explain:"Un numéro d’urgence sert à joindre rapidement les services de secours."
+    },
+    { q:"Concernant l'accès aux soins, quelle proposition est correcte ?",
+      answers:[
+        {text:"On peut se soigner en France même avec des revenus modestes (selon des dispositifs)", correct:true},
+        {text:"Les soins sont réservés aux personnes riches", correct:false},
+        {text:"Les soins sont interdits aux étrangers", correct:false},
+        {text:"Il faut toujours payer sans remboursement", correct:false},
+      ],
+      explain:"Il existe une protection maladie et des dispositifs d’aide pour accéder aux soins."
+    },
+    { q:"En cas de problème de santé non urgent, à qui faut-il s’adresser en premier ?",
+      answers:[
+        {text:"Au médecin traitant (ou à un médecin généraliste)", correct:true},
+        {text:"Directement aux urgences", correct:false},
+        {text:"Au commissariat", correct:false},
+        {text:"À la mairie", correct:false},
+      ],
+      explain:"En situation non urgente, on contacte d’abord son médecin traitant/généraliste."
+    },
+    { q:"Quel est le rôle du médecin traitant ?",
+      answers:[
+        {text:"Suivre le patient et l’orienter dans le parcours de soins", correct:true},
+        {text:"Remplacer les urgences", correct:false},
+        {text:"Délivrer automatiquement toutes les ordonnances", correct:false},
+        {text:"Décider des lois de santé", correct:false},
+      ],
+      explain:"Le médecin traitant assure le suivi et oriente vers des spécialistes si besoin."
+    },
+    { q:"Dans quelles situations doit-on se rendre aux urgences de l'hôpital ?",
+      answers:[
+        {text:"En cas d’urgence grave (danger immédiat)", correct:true},
+        {text:"Pour un rhume léger", correct:false},
+        {text:"Pour un certificat scolaire systématique", correct:false},
+        {text:"Pour renouveler une carte Vitale", correct:false},
+      ],
+      explain:"Les urgences sont destinées aux situations graves ou nécessitant une prise en charge immédiate."
+    },
+    { q:"Quel est l’objectif des vaccinations obligatoires ?",
+      answers:[
+        {text:"Protéger la population contre certaines maladies graves", correct:true},
+        {text:"Empêcher d’aller à l’école", correct:false},
+        {text:"Remplacer les médecins", correct:false},
+        {text:"Soigner toutes les maladies instantanément", correct:false},
+      ],
+      explain:"Elles visent à prévenir des maladies graves et limiter leur propagation."
+    },
+    { q:"À quoi sert la carte Vitale ?",
+      answers:[
+        {text:"À justifier ses droits à l’Assurance maladie et faciliter les remboursements", correct:true},
+        {text:"À prouver sa nationalité", correct:false},
+        {text:"À voter", correct:false},
+        {text:"À remplacer un passeport", correct:false},
+      ],
+      explain:"La carte Vitale permet la prise en charge et la transmission des infos pour les remboursements."
+    },
+    { q:"À quoi sert une mutuelle santé ?",
+      answers:[
+        {text:"Compléter les remboursements de l’Assurance maladie", correct:true},
+        {text:"Remplacer l’Assurance maladie", correct:false},
+        {text:"Payer les impôts", correct:false},
+        {text:"Obtenir un titre de séjour", correct:false},
+      ],
+      explain:"Une mutuelle (complémentaire santé) rembourse tout ou partie du reste à charge."
+    },
+    { q:"Jusqu'à quel âge l'école est-elle obligatoire ?",
+      answers:[
+        {text:"Jusqu’à 16 ans", correct:true},
+        {text:"Jusqu’à 18 ans", correct:false},
+        {text:"Jusqu’à 14 ans", correct:false},
+        {text:"Jusqu’à 12 ans", correct:false},
+      ],
+      explain:"L’instruction est obligatoire jusqu’à 16 ans."
+    },
+    { q:"L'autorité parentale prévoit l'obligation :",
+      answers:[
+        {text:"De protéger, éduquer et veiller au bien-être de l’enfant", correct:true},
+        {text:"De choisir les amis de l’enfant jusqu’à 18 ans", correct:false},
+        {text:"D’empêcher l’enfant d’aller à l’école", correct:false},
+        {text:"De décider seul de tous les soins sans avis médical", correct:false},
+      ],
+      explain:"L’autorité parentale implique protection, éducation et intérêt de l’enfant."
+    },
+    { q:"Pour qui l'école est-elle obligatoire ?",
+      answers:[
+        {text:"Pour tous les enfants vivant en France (généralement de 3 à 16 ans pour l’instruction)", correct:true},
+        {text:"Uniquement pour les enfants français", correct:false},
+        {text:"Uniquement pour les garçons", correct:false},
+        {text:"Uniquement pour les enfants dont les parents travaillent", correct:false},
+      ],
+      explain:"L’école/l’instruction concerne tous les enfants résidant en France, sans distinction de nationalité."
+    },
+    { q:"Quel diplôme obtient-on à la fin du lycée ?",
+      answers:[
+        {text:"Le baccalauréat", correct:true},
+        {text:"Le brevet", correct:false},
+        {text:"Le CAP automatiquement", correct:false},
+        {text:"La licence", correct:false},
+      ],
+      explain:"À la fin du lycée, on obtient généralement le baccalauréat (selon la filière)."
+    },
+    { q:"Dans quels établissements scolaires vont les élèves après l'école élémentaire ?",
+      answers:[
+        {text:"Au collège", correct:true},
+        {text:"À l’université", correct:false},
+        {text:"Au lycée", correct:false},
+        {text:"En maternelle", correct:false},
+      ],
+      explain:"Après l’école élémentaire, les élèves vont au collège."
+    },
+    { q:"Pour qui l'école est elle obligatoire ?",
+      answers:[
+        {text:"Pour tous les enfants résidant en France", correct:true},
+        {text:"Seulement pour les enfants nés en France", correct:false},
+        {text:"Seulement pour les enfants de parents mariés", correct:false},
+        {text:"Seulement pour les enfants ayant une carte Vitale", correct:false},
+      ],
+      explain:"L’instruction/école est obligatoire pour tous les enfants vivant en France."
+    },
+    { q:"Un enfant inscrit à l'école :",
+      answers:[
+        {text:"Doit la fréquenter régulièrement (assiduité)", correct:true},
+        {text:"Peut venir seulement quand il veut", correct:false},
+        {text:"Peut refuser tous les cours", correct:false},
+        {text:"N’a pas d’obligation d’assiduité", correct:false},
+      ],
+      explain:"L’assiduité est obligatoire : l’enfant doit suivre régulièrement les cours."
+    },
+    { q:"Les enfants qui ne parlent pas français :",
+      answers:[
+        {text:"Ont droit à une scolarisation et à un accompagnement adapté", correct:true},
+        {text:"Ne peuvent pas aller à l’école", correct:false},
+        {text:"Doivent attendre de parler français parfaitement", correct:false},
+        {text:"Sont scolarisés uniquement à distance", correct:false},
+      ],
+      explain:"Ils sont scolarisés et peuvent bénéficier de dispositifs d’accueil et d’apprentissage du français."
+    },
+  ];
+
+  function buildAllShuffles() { return QUESTIONS.map(q => shuffle(q.answers)); }
+
+  const state = {
+    i: 0,
+    selected: Array(QUESTIONS.length).fill(null),
+    checked: Array(QUESTIONS.length).fill(false),
+    shuffledAnswers: buildAllShuffles(),
+  };
+
+  const el = {
+    counter: document.getElementById("counter"),
+    scoreLive: document.getElementById("scoreLive"),
+    bar: document.getElementById("bar"),
+    questionText: document.getElementById("questionText"),
+    answersForm: document.getElementById("answersForm"),
+    prevBtn: document.getElementById("prevBtn"),
+    checkBtn: document.getElementById("checkBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    feedback: document.getElementById("feedback"),
+    feedbackTitle: document.getElementById("feedbackTitle"),
+    feedbackExplain: document.getElementById("feedbackExplain"),
+    feedbackMore: document.getElementById("feedbackMore"),
+    summaryCard: document.getElementById("summaryCard"),
+    finalScore: document.getElementById("finalScore"),
+    restartBtn: document.getElementById("restartBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    resetTopBtn: document.getElementById("resetTopBtn"),
+    reviewBtn: document.getElementById("reviewBtn"),
+    reviewList: document.getElementById("reviewList")
+  };
+
+  function ensureShuffled(idx) { return state.shuffledAnswers[idx]; }
+  function isCorrect(idx) {
+    const shuffled = ensureShuffled(idx);
+    const chosen = state.selected[idx];
+    if (chosen === null) return false;
+    return shuffled[chosen]?.correct === true;
+  }
+  function score() {
+    let s = 0;
+    for (let k = 0; k < QUESTIONS.length; k++) if (state.checked[k] && isCorrect(k)) s++;
+    return s;
+  }
+  function correctIndex(idx) {
+    const shuffled = ensureShuffled(idx);
+    return shuffled.findIndex(a => a.correct);
+  }
+
+  
+  function applyAnswerClasses(idx){
+    const labels = [...el.answersForm.querySelectorAll("label.answer")];
+    const chosen = state.selected[idx];
+    const checked = state.checked[idx];
+    const cIdx = correctIndex(idx);
+
+    labels.forEach((lab, optIndex) => {
+      lab.classList.remove("selected","correct","wrong");
+      if (!checked && chosen === optIndex) lab.classList.add("selected");
+      if (checked){
+        if (optIndex === cIdx) lab.classList.add("correct");
+        if (chosen === optIndex && chosen !== cIdx) lab.classList.add("wrong");
+      }
+    });
+  }
+
+function render() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const shuffled = ensureShuffled(idx);
+
+    el.counter.textContent = `Question ${idx + 1} / ${QUESTIONS.length}`;
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.bar.style.width = `${((idx) / Math.max(1, QUESTIONS.length - 1)) * 100}%`;
+
+    el.questionText.textContent = q.q;
+    el.answersForm.innerHTML = "";
+
+    shuffled.forEach((ans, optIndex) => {
+      const id = `q${idx}_a${optIndex}`;
+
+      const label = document.createElement("label");
+      label.className = "answer";
+      label.setAttribute("for", id);
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "answer";
+      input.id = id;
+      input.value = optIndex;
+      input.checked = (state.selected[idx] === optIndex);
+      input.disabled = state.checked[idx];
+
+      input.addEventListener("change", () => {
+        state.selected[idx] = optIndex;
+        
+        applyAnswerClasses(idx);
+el.checkBtn.disabled = false;
+        el.nextBtn.disabled = true;
+        hideFeedback();
+      });
+
+      const key = document.createElement("span");
+      key.className = "optkey";
+      key.textContent = (LETTERS[optIndex] ?? "").toString();
+
+      const span = document.createElement("span");
+      span.textContent = ans.text;
+
+      label.appendChild(input);
+      label.appendChild(key);
+      label.appendChild(span);
+      el.answersForm.appendChild(label);
+    });
+
+    el.prevBtn.disabled = (idx === 0);
+    el.checkBtn.disabled = (state.selected[idx] === null || state.checked[idx]);
+    el.nextBtn.disabled = !state.checked[idx];
+
+    if (state.checked[idx]) showFeedback();
+    else hideFeedback();
+  }
+
+  function showFeedback() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const chosen = state.selected[idx];
+    const ok = isCorrect(idx);
+    cqSfx(ok ? 'correct' : 'wrong');
+
+    const cIdx = correctIndex(idx);
+    const correctLetter = LETTERS[cIdx] ?? "—";
+    const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+
+    el.feedback.className = "feedback " + (ok ? "good" : "bad");
+    el.feedback.style.display = "block";
+    el.feedbackTitle.textContent = ok ? "✅ Bonne réponse" : "❌ Mauvaise réponse";
+    el.feedbackExplain.textContent = q.explain;
+    el.feedbackMore.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter}`;
+  }
+
+  function hideFeedback() {
+    el.feedback.style.display = "none";
+    el.feedback.className = "feedback";
+    el.feedbackTitle.textContent = "";
+    el.feedbackExplain.textContent = "";
+    el.feedbackMore.textContent = "";
+  }
+
+  function check() {
+    const idx = state.i;
+    if (state.selected[idx] === null) return;
+
+    state.checked[idx] = true;
+    [...el.answersForm.querySelectorAll("input")].forEach(inp => inp.disabled = true);
+
+    
+
+    applyAnswerClasses(idx);
+showFeedback();
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.checkBtn.disabled = true;
+    el.nextBtn.disabled = false;
+
+    if (state.checked.every(Boolean)) showSummary();
+  }
+
+  function next() {
+    if (state.i < QUESTIONS.length - 1) { state.i++; render(); }
+    else showSummary();
+  }
+  function prev() {
+    if (state.i > 0) { state.i--; render(); }
+  }
+
+  function showSummary() {
+    const s = score();
+    el.finalScore.textContent = `Score final : ${s} / ${QUESTIONS.length}`;
+    el.summaryCard.style.display = "block";
+    el.summaryCard.classList.remove("summary");
+    el.summaryCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    try { civiquizRecord(score(), QUESTIONS.length); } catch(e) {}
+
+  }
+
+  function restart() {
+    state.i = 0;
+    state.selected.fill(null);
+    state.checked.fill(false);
+    state.shuffledAnswers = buildAllShuffles();
+    el.reviewList.style.display = "none";
+    el.reviewBtn.textContent = "Revoir les réponses";
+    el.summaryCard.style.display = "none";
+    hideFeedback();
+    render();
+  }
+
+  function resetQuiz() {
+    if (!confirm("Remettre le QCM à zéro ? (Toutes les réponses seront effacées)")) return;
+    restart();
+  }
+
+  function toggleReview() {
+    const isHidden = (el.reviewList.style.display === "none");
+    if (!isHidden) {
+      el.reviewList.style.display = "none";
+      el.reviewBtn.textContent = "Revoir les réponses";
+      return;
+    }
+
+    el.reviewList.innerHTML = "";
+    QUESTIONS.forEach((q, idx) => {
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const ok = state.checked[idx] && isCorrect(idx);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ok ? "ok" : "ko");
+      badge.textContent = ok ? "OK" : "À revoir";
+
+      const title = document.createElement("strong");
+      title.textContent = `Q${idx+1}. ${q.q}`;
+
+      meta.appendChild(badge);
+      meta.appendChild(title);
+
+      const chosen = state.selected[idx];
+      const cIdx = correctIndex(idx);
+
+      const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+      const correctLetter = LETTERS[cIdx] ?? "—";
+
+      const p = document.createElement("p");
+      p.style.margin = "8px 0 0";
+      p.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter} — ${q.explain}`;
+
+      li.appendChild(meta);
+      li.appendChild(p);
+      el.reviewList.appendChild(li);
+    });
+
+    el.reviewList.style.display = "grid";
+    el.reviewBtn.textContent = "Masquer la revue";
+  }
+
+  el.checkBtn.addEventListener("click", check);
+  el.nextBtn.addEventListener("click", next);
+  el.prevBtn.addEventListener("click", prev);
+  el.restartBtn.addEventListener("click", restart);
+  el.resetBtn.addEventListener("click", resetQuiz);
+  el.resetTopBtn.addEventListener("click", resetQuiz);
+  el.reviewBtn.addEventListener("click", toggleReview);
+
+  // Navigation rapide
+  document.getElementById("homeTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("homeBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("moduleTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../csp/index.html"; });
+  document.getElementById("moduleBtn")?.addEventListener("click", ()=>{ window.location.href = "../../csp/index.html"; });
+
+  render();
+
+  function _cqTodayKey(){
+    const d=new Date();
+    const yyyy=d.getFullYear(), mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function _cqGetStore(){ try{ return JSON.parse(localStorage.getItem('civiquiz_store')||'{}'); } catch(e){ return {}; } }
+  function _cqSetStore(obj){ localStorage.setItem('civiquiz_store', JSON.stringify(obj)); }
+  function _cqBumpStreak(store){
+    const t=_cqTodayKey();
+    const last=store.lastPlayDate;
+    if(!last){ store.streak=1; store.lastPlayDate=t; return; }
+    if(last===t) return;
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    store.streak = (last===yk) ? (store.streak||1)+1 : 1;
+    store.lastPlayDate=t;
+  }
+  function civiquizRecord(score, total){
+    const store=_cqGetStore();
+    store.xp = store.xp || 0;
+    store[CIVIQUIZ_LEVEL] = store[CIVIQUIZ_LEVEL] || {};
+    const mod = store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] || { attempts:0, bestScore:null, totalQuestions: total };
+    mod.attempts = (mod.attempts||0) + 1;
+    mod.totalQuestions = total;
+    mod.lastScore = score;
+    mod.lastAt = Date.now();
+    if(mod.bestScore==null || score > mod.bestScore) mod.bestScore = score;
+
+    store.xp += 10 + (2 * score);
+    _cqBumpStreak(store);
+    store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] = mod;
+    // V3: badges
+    cqUpdateBadgesLocal(store);
+    _cqSetStore(store);
+  }
+  function civiquizRecordMistakes() {
+    try {
+      const store = _cqGetStore();
+      store.mistakes = store.mistakes || [];
+      const existing = new Set(store.mistakes.map(m => m.id));
+      const now = Date.now();
+
+      for (let k = 0; k < QUESTIONS.length; k++) {
+        if (!state.checked[k]) continue;
+        const shuffled = ensureShuffled(k);
+        const chosen = state.selected[k];
+        const ok = (chosen !== null) && (shuffled[chosen]?.correct === true);
+        if (ok) continue;
+
+        const correct = shuffled.find(a => a.correct)?.text || "";
+        const chosenText = (chosen !== null ? (shuffled[chosen]?.text || "") : "");
+        const id = "CSP-vivre-" + String(k+1).padStart(3,'0');
+
+        if (!existing.has(id)) {
+          store.mistakes.unshift({
+            id,
+            level: "CSP",
+            module: "vivre",
+            q: QUESTIONS[k].q,
+            correct,
+            chosen: chosenText,
+            explain: QUESTIONS[k].explain || "",
+            at: now
+          });
+          existing.add(id);
+        }
+      }
+
+      store.mistakes = store.mistakes.slice(0, 250);
+      _cqSetStore(store);
+    } catch(e) {
+      console.warn("Mistakes record failed", e);
+    }
+  }
+
+
+  window.addEventListener('load', ()=>{
+    if(location.hash === '#reset'){
+      setTimeout(()=>{
+        try{
+          const btn=document.getElementById('resetTopBtn') || document.getElementById('resetBtn');
+          if(btn) btn.click();
+        }catch(e){}
+      }, 250);
+    }
+  });
+
+</script>
+</body>
+</html>

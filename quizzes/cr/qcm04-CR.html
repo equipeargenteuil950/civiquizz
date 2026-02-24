@@ -1,0 +1,1032 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QCM (CR) – Histoire, géographie et culture</title>
+  <style>
+    :root { --radius: 14px; --pad: 16px; --max: 920px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#f6f7fb; color:#111; }
+    header { background:#0b3d91; color:#fff; padding: 18px; }
+    header .wrap, main .wrap { max-width: var(--max); margin: 0 auto; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; opacity:.9; font-size: 14px; }
+    main { padding: 18px; }
+    .card { background:#fff; border-radius: var(--radius); padding: var(--pad); box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .row { display:flex; gap: 12px; flex-wrap: wrap; align-items:center; }
+    .spacer { flex: 1; }
+    .pill { font-size: 12px; background:#eef2ff; padding: 6px 10px; border-radius: 999px; }
+    .progress { height: 10px; background:#e9ecf5; border-radius: 999px; overflow:hidden; }
+    .progress > div { height: 100%; width: 0%; background:#2b6cb0; transition: width .25s ease; }
+    h2 { font-size: 18px; margin: 10px 0 10px; }
+    .question { font-size: 16px; margin: 8px 0 14px; }
+    .answers { display: grid; gap: 10px; }
+    label.answer{
+      display:flex; gap:10px; align-items:flex-start;
+      border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; cursor:pointer;
+      transition: transform .05s ease, border-color .15s ease, background .15s ease;
+      background:#fff;
+    }
+    label.answer:hover { border-color:#c7d2fe; background:#f8fafc; }
+    input[type="radio"] { margin-top: 2px; }
+    .btn { border:0; background:#111827; color:#fff; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:600; }
+    .btn.secondary { background:#e5e7eb; color:#111; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .feedback{
+      margin-top:14px; border-radius:12px; padding:12px;
+      border:1px solid #e6e8f0; background:#fafafa; display:none;
+    }
+    .feedback.good { border-color:#86efac; background:#f0fdf4; }
+    .feedback.bad  { border-color:#fca5a5; background:#fef2f2; }
+    .feedback .title { font-weight:800; margin-bottom:6px; }
+    .explain { margin:0; line-height:1.4; }
+    .small { font-size:12px; color:#4b5563; }
+    .summary { display:none; }
+    .summary h2 { margin-top:0; }
+    .list { margin:10px 0 0; padding:0; list-style:none; display:grid; gap:10px; }
+    .item { border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; background:#fff; }
+    .item .meta { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge { font-size:12px; padding:4px 8px; border-radius:999px; background:#eef2ff; }
+    .badge.ok { background:#dcfce7; }
+    .badge.ko { background:#fee2e2; }
+    footer { padding:18px; text-align:center; color:#6b7280; font-size:12px; }
+    code.kbd { background:#111827; color:#fff; padding:2px 6px; border-radius:6px; }
+  
+    /* --- UI "jeu" : 2 colonnes + badge A/B/C/D --- */
+    @media (min-width: 820px){
+      .answers{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .answers{ grid-template-columns: 1fr; }
+    .optkey{
+      display:inline-flex; align-items:center; justify-content:center;
+      width: 28px; height: 28px; min-width:28px;
+      border-radius: 999px;
+      background:#111827; color:#fff;
+      font-weight:800; font-size:12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.10);
+      margin-top: 1px;
+    }
+    label.answer{ align-items:center; }
+    label.answer span:last-child{ min-width:0; } /* évite les débordements */
+    
+
+    /* ✅ Style “jeu” + sélection très visible + 2 colonnes sur écran large */
+    .answers { display:grid; gap: 12px; }
+    @media (min-width: 920px){ .answers { grid-template-columns: 1fr 1fr; } }
+    label.answer { position: relative; }
+    label.answer.selected { border-color:#60a5fa; background:#eff6ff; box-shadow: 0 0 0 3px rgba(96,165,250,.22) inset; }
+    label.answer.correct  { border-color:#22c55e; background:#ecfdf5; }
+    label.answer.wrong    { border-color:#ef4444; background:#fef2f2; }
+    label.answer.selected .optkey { background:#60a5fa; color:#fff; border-color: transparent; }
+    label.answer.correct  .optkey { background:#22c55e; color:#fff; border-color: transparent; }
+    label.answer.wrong    .optkey { background:#ef4444; color:#fff; border-color: transparent; }
+
+</style>
+</head>
+<body>
+  <div style="background:#0b3d91;color:#fff;padding:10px 14px;">
+    <div style="max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <strong style="font-size:13px;">CiviQuiz</strong>
+      <span style="opacity:.9;font-size:13px;">• CR • Histoire / géo / culture</span>
+      <span style="flex:1;"></span>
+      <a href="../../cr/index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">← Modules</a>
+      <a href="../../index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">Accueil</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <h1>QCM (CR) – Histoire, géographie et culture</h1>
+      <p>Interactif • 49 questions • Correction + explications • Réponses mélangées (au démarrage)</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card" id="quizCard">
+        <div class="row">
+          <span class="pill" id="counter">Question 1</span>
+          <span class="pill" id="scoreLive">Score : 0</span>
+          <div class="spacer"></div>
+          <button class="btn secondary" id="resetTopBtn" type="button">Remettre à zéro</button>
+          <button class="btn secondary" id="moduleTopBtn" type="button">Modules</button>
+          <button class="btn secondary" id="homeTopBtn" type="button">Accueil</button>
+          <span class="small">Astuce : valide puis passe à la suivante</span>
+        </div>
+
+        <div style="margin-top:12px" class="progress" aria-label="Progression">
+          <div id="bar"></div>
+        </div>
+
+        <h2>Question</h2>
+        <div class="question" id="questionText"></div>
+
+        <form id="answersForm" class="answers"></form>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+          <div class="spacer"></div>
+          <button class="btn" id="checkBtn" type="button" disabled>Valider</button>
+          <button class="btn secondary" id="nextBtn" type="button" disabled>Suivant →</button>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite">
+          <div class="title" id="feedbackTitle"></div>
+          <p class="explain" id="feedbackExplain"></p>
+          <p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="card summary" id="summaryCard" style="margin-top:16px">
+        <h2>Résultat</h2>
+        <p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+        <div class="row">
+          <button class="btn" id="restartBtn" type="button">Recommencer</button>
+          <button class="btn secondary" id="resetBtn" type="button">Remettre le QCM à zéro</button>
+          <button class="btn secondary" id="moduleBtn" type="button">Retour modules</button>
+          <button class="btn secondary" id="homeBtn" type="button">Accueil</button>
+          <button class="btn secondary" id="reviewBtn" type="button">Revoir les réponses</button>
+        </div>
+        <ul class="list" id="reviewList" style="display:none"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Fichier autonome : enregistre en <code class="kbd">qcm_histoire_geo_culture.html</code> puis ouvre-le dans ton navigateur.
+  </footer>
+
+<script>
+  
+  const CIVIQUIZ_LEVEL = "cr";
+  const CIVIQUIZ_MODULE = "histoire";
+  const CIVIQUIZ_MODULE_TITLE = "Histoire / g\u00e9o / culture";
+function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const LETTERS = ["A","B","C","D"];
+
+  // ---------- V3: SFX + badge toast ----------
+  function cqBeep(freq=660, dur=0.08, vol=0.06){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      const ctx = cqBeep._ctx || (cqBeep._ctx = new AC());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value=freq; g.gain.value=vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }catch(e){}
+  }
+  function cqSfx(type){
+    if(type==='correct'){ cqBeep(740,0.07,0.06); try{navigator.vibrate && navigator.vibrate(18);}catch(e){} }
+    if(type==='wrong'){ cqBeep(220,0.10,0.05); try{navigator.vibrate && navigator.vibrate([22,18,22]);}catch(e){} }
+    if(type==='badge'){ cqBeep(880,0.06,0.06); setTimeout(()=>cqBeep(990,0.06,0.05),70); try{navigator.vibrate && navigator.vibrate([12,18,12,18,12]);}catch(e){} }
+  }
+  function cqToast(title, sub, ico='🏆'){
+    let host = document.querySelector('.toast-stack');
+    if(!host){
+      host = document.createElement('div');
+      host.className='toast-stack';
+      host.style.cssText='position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;';
+      document.body.appendChild(host);
+    }
+    const el=document.createElement('div');
+    el.className='toast badge';
+    el.style.cssText='width:min(360px,calc(100vw - 32px));background:linear-gradient(135deg,#111827,#0b3d91);color:#fff;border-radius:16px;padding:12px 12px;box-shadow:0 18px 60px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;';
+    el.innerHTML = `<div style="font-size:20px;line-height:1;margin-top:2px">${ico}</div><div><p style="font-weight:900;font-size:14px;margin:0">${title}</p>${sub?`<p style="opacity:.85;font-size:12px;margin:2px 0 0;line-height:1.2">${sub}</p>`:''}</div><span style="margin-left:auto;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800">+1</span>`;
+    host.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(-6px)'; el.style.transition='all .18s ease'; }, 3200);
+    setTimeout(()=>{ el.remove(); }, 3500);
+  }
+  const CQ_BADGE_INFO = {
+    first_play:{ico:'🎉',title:'Premier pas',desc:'Terminer un quiz (module) ou un examen'},
+    streak_3:{ico:'🔥',title:'Série 3 jours',desc:'Jouer 3 jours d’affilée'},
+    streak_10:{ico:'🔥',title:'Série 10 jours',desc:'Jouer 10 jours d’affilée'},
+    xp_200:{ico:'⭐',title:'200 XP',desc:'Atteindre 200 XP'},
+    xp_500:{ico:'⭐',title:'500 XP',desc:'Atteindre 500 XP'},
+    xp_1000:{ico:'⭐',title:'1000 XP',desc:'Atteindre 1000 XP'},
+    modules_5_perfect:{ico:'💎',title:'5 modules parfaits',desc:'Obtenir 100% sur les 5 modules d’un niveau'}
+  };
+  function cqAwardLocal(store, code){
+    store.badges = store.badges || {};
+    if(store.badges[code]) return false;
+    store.badges[code] = { at: Date.now() };
+    const info = CQ_BADGE_INFO[code];
+    if(info){
+      cqSfx('badge');
+      cqToast('Trophée débloqué : ' + info.title, info.desc, info.ico);
+    }
+    return true;
+  }
+  function cqUpdateBadgesLocal(store){
+    cqAwardLocal(store,'first_play');
+    if((store.streak||0) >= 3) cqAwardLocal(store,'streak_3');
+    if((store.streak||0) >= 10) cqAwardLocal(store,'streak_10');
+    if((store.xp||0) >= 200) cqAwardLocal(store,'xp_200');
+    if((store.xp||0) >= 500) cqAwardLocal(store,'xp_500');
+    if((store.xp||0) >= 1000) cqAwardLocal(store,'xp_1000');
+  }
+
+
+  const QUESTIONS = [
+    { q:"Quel était le surnom de Louis XIV ?",
+      answers:[
+        {text:"Le Roi-Soleil", correct:true},
+        {text:"Le Roi-Chevalier", correct:false},
+        {text:"Le Roi-Citoyen", correct:false},
+        {text:"Le Grand Capétien", correct:false},
+      ],
+      explain:"Louis XIV est surnommé « le Roi-Soleil »."
+    },
+    { q:"Quel roi de France a été exécuté pendant la Révolution française ?",
+      answers:[
+        {text:"Louis XVI", correct:true},
+        {text:"Louis XIV", correct:false},
+        {text:"François Ier", correct:false},
+        {text:"Henri IV", correct:false},
+      ],
+      explain:"Louis XVI a été exécuté en 1793."
+    },
+    { q:"En quelle année Napoléon Ier est-il devenu empereur ?",
+      answers:[
+        {text:"1804", correct:true},
+        {text:"1799", correct:false},
+        {text:"1802", correct:false},
+        {text:"1815", correct:false},
+      ],
+      explain:"Napoléon Bonaparte devient empereur en 1804."
+    },
+    { q:"Lequel de ces personnages a un lien avec la République française ?",
+      answers:[
+        {text:"Marianne", correct:true},
+        {text:"Charlemagne", correct:false},
+        {text:"Jeanne d’Arc (comme sainte nationale, mais pas symbole républicain officiel)", correct:false},
+        {text:"Louis XIV", correct:false},
+      ],
+      explain:"Marianne est une figure symbolique de la République."
+    },
+    { q:"De quand date l'appel à la résistance du général de Gaulle ?",
+      answers:[
+        {text:"18 juin 1940", correct:true},
+        {text:"8 mai 1945", correct:false},
+        {text:"11 novembre 1918", correct:false},
+        {text:"14 juillet 1789", correct:false},
+      ],
+      explain:"L’appel du 18 juin 1940 est un moment fondateur de la Résistance."
+    },
+    { q:"Pourquoi la Shoah est-elle étudiée à l'école ?",
+      answers:[
+        {text:"Pour comprendre un génocide, lutter contre le racisme et transmettre la mémoire", correct:true},
+        {text:"Pour glorifier la guerre", correct:false},
+        {text:"Pour apprendre une religion", correct:false},
+        {text:"Pour justifier la violence", correct:false},
+      ],
+      explain:"L’étude de la Shoah sert à comprendre l’histoire, prévenir la haine, et défendre les valeurs démocratiques."
+    },
+    { q:"Quel pays a été colonisé par la France ?",
+      answers:[
+        {text:"L’Algérie", correct:true},
+        {text:"Le Japon", correct:false},
+        {text:"La Norvège", correct:false},
+        {text:"La Thaïlande", correct:false},
+      ],
+      explain:"L’Algérie a été une colonie française (et départements français) jusqu’en 1962."
+    },
+    { q:"Depuis quand les Français élisent-ils le président de la République au suffrage universel direct ?",
+      answers:[
+        {text:"Depuis 1965 (première élection au suffrage universel direct)", correct:true},
+        {text:"Depuis 1958", correct:false},
+        {text:"Depuis 1944", correct:false},
+        {text:"Depuis 1981", correct:false},
+      ],
+      explain:"La réforme de 1962 instaure le suffrage universel ; la première élection directe a lieu en 1965."
+    },
+    { q:"Quelle est la première étape de la construction européenne en 1951 ?",
+      answers:[
+        {text:"La CECA (Communauté européenne du charbon et de l’acier)", correct:true},
+        {text:"Le traité de Maastricht", correct:false},
+        {text:"Le traité de Lisbonne", correct:false},
+        {text:"La création de l’euro", correct:false},
+      ],
+      explain:"En 1951, la CECA est une étape fondatrice de la construction européenne."
+    },
+    { q:"Durant le mandat de quel président la peine de mort a-t-elle été abolie ?",
+      answers:[
+        {text:"François Mitterrand", correct:true},
+        {text:"Charles de Gaulle", correct:false},
+        {text:"Georges Pompidou", correct:false},
+        {text:"Valéry Giscard d’Estaing", correct:false},
+      ],
+      explain:"La peine de mort est abolie en 1981 sous François Mitterrand."
+    },
+    { q:"Quel régime politique a été mis en place pendant la Révolution française en 1792 ?",
+      answers:[
+        {text:"La Première République", correct:true},
+        {text:"La Monarchie constitutionnelle", correct:false},
+        {text:"Le Second Empire", correct:false},
+        {text:"La Ve République", correct:false},
+      ],
+      explain:"En 1792, la monarchie est abolie et la Première République est proclamée."
+    },
+    { q:"Qui était une figure de la Résistance française pendant la Seconde Guerre mondiale ?",
+      answers:[
+        {text:"Jean Moulin", correct:true},
+        {text:"Napoléon III", correct:false},
+        {text:"Louis XVI", correct:false},
+        {text:"Richelieu", correct:false},
+      ],
+      explain:"Jean Moulin est une figure majeure de la Résistance."
+    },
+    { q:"En 1944, qu'est-ce qui a changé pour les femmes ?",
+      answers:[
+        {text:"Elles obtiennent le droit de vote et d’éligibilité", correct:true},
+        {text:"Elles perdent le droit de travailler", correct:false},
+        {text:"Elles n’ont plus le droit d’étudier", correct:false},
+        {text:"Elles sont exclues des élections", correct:false},
+      ],
+      explain:"Le droit de vote des femmes en France date de 1944 (premier vote en 1945)."
+    },
+    { q:"Quelle organisation internationale a été créée en 1945 après la Seconde Guerre mondiale ?",
+      answers:[
+        {text:"L’ONU (Organisation des Nations unies)", correct:true},
+        {text:"L’Union européenne", correct:false},
+        {text:"L’OTAN", correct:false},
+        {text:"La CECA", correct:false},
+      ],
+      explain:"L’ONU est fondée en 1945 pour favoriser la paix et la coopération."
+    },
+    { q:"Quelle peine a été supprimée en 1981 ?",
+      answers:[
+        {text:"La peine de mort", correct:true},
+        {text:"La prison", correct:false},
+        {text:"Les amendes", correct:false},
+        {text:"La garde à vue", correct:false},
+      ],
+      explain:"La peine de mort est abolie en 1981."
+    },
+    { q:"En quelle année l'euro est-elle devenue la monnaie utilisée en France ?",
+      answers:[
+        {text:"2002 (mise en circulation des pièces et billets)", correct:true},
+        {text:"1992", correct:false},
+        {text:"1999", correct:false},
+        {text:"2005", correct:false},
+      ],
+      explain:"L’euro circule sous forme fiduciaire (billets/pièces) à partir de 2002."
+    },
+    { q:"En quelle année a commencé la Première Guerre mondiale ?",
+      answers:[
+        {text:"1914", correct:true},
+        {text:"1918", correct:false},
+        {text:"1939", correct:false},
+        {text:"1905", correct:false},
+      ],
+      explain:"La Première Guerre mondiale commence en 1914."
+    },
+    { q:"Où a eu lieu le débarquement en 1944 ?",
+      answers:[
+        {text:"En Normandie", correct:true},
+        {text:"En Provence uniquement", correct:false},
+        {text:"À Paris", correct:false},
+        {text:"En Alsace", correct:false},
+      ],
+      explain:"Le Débarquement du 6 juin 1944 a lieu en Normandie (il y a aussi un débarquement en Provence en août 1944)."
+    },
+    { q:"Quel continent a été le plus concerné par la décolonisation française après la Seconde Guerre mondiale ?",
+      answers:[
+        {text:"L’Afrique", correct:true},
+        {text:"L’Océanie", correct:false},
+        {text:"L’Amérique du Nord", correct:false},
+        {text:"L’Antarctique", correct:false},
+      ],
+      explain:"La décolonisation française concerne principalement des territoires d’Afrique."
+    },
+    { q:"Que fête-t-on le 8 mai ?",
+      answers:[
+        {text:"La victoire de 1945 (fin de la Seconde Guerre mondiale en Europe)", correct:true},
+        {text:"L’armistice de 1918", correct:false},
+        {text:"La prise de la Bastille", correct:false},
+        {text:"La création de l’ONU", correct:false},
+      ],
+      explain:"Le 8 mai commémore la victoire de 1945 en Europe."
+    },
+    { q:"Quelle mer ou océan borde la France métropolitaine ?",
+      answers:[
+        {text:"L’océan Atlantique", correct:true},
+        {text:"La mer Noire", correct:false},
+        {text:"La mer Rouge", correct:false},
+        {text:"L’océan Indien", correct:false},
+      ],
+      explain:"La France métropolitaine est bordée notamment par l’océan Atlantique et la Méditerranée."
+    },
+    { q:"Quel pays a une frontière terrestre avec la France métropolitaine ?",
+      answers:[
+        {text:"La Suisse", correct:true},
+        {text:"Le Portugal", correct:false},
+        {text:"L’Irlande", correct:false},
+        {text:"Le Danemark", correct:false},
+      ],
+      explain:"La Suisse partage une frontière terrestre avec la France."
+    },
+    { q:"Quelle ville française est un port maritime ?",
+      answers:[
+        {text:"Marseille", correct:true},
+        {text:"Clermont-Ferrand", correct:false},
+        {text:"Dijon", correct:false},
+        {text:"Limoges", correct:false},
+      ],
+      explain:"Marseille est un grand port maritime français."
+    },
+    { q:"Quelle mer se situe entre la France et l'Angleterre ?",
+      answers:[
+        {text:"La Manche", correct:true},
+        {text:"La mer Baltique", correct:false},
+        {text:"La mer Adriatique", correct:false},
+        {text:"La mer Égée", correct:false},
+      ],
+      explain:"La Manche sépare la France et l’Angleterre."
+    },
+    { q:"Qu'est ce que la France d'outre-mer ?",
+      answers:[
+        {text:"Les territoires français situés hors de l’Europe (DROM-COM)", correct:true},
+        {text:"Les régions frontalières de la France", correct:false},
+        {text:"Les pays de l’Union européenne", correct:false},
+        {text:"Les anciennes provinces historiques", correct:false},
+      ],
+      explain:"L’outre-mer regroupe des territoires français hors métropole (départements/régions et collectivités)."
+    },
+    { q:"Quelle chaîne de montagnes est située entre la France et l’Espagne ?",
+      answers:[
+        {text:"Les Pyrénées", correct:true},
+        {text:"Les Alpes", correct:false},
+        {text:"Les Vosges", correct:false},
+        {text:"Le Jura", correct:false},
+      ],
+      explain:"Les Pyrénées forment une frontière naturelle entre la France et l’Espagne."
+    },
+    { q:"Quelle île française se trouve dans l'océan Indien ?",
+      answers:[
+        {text:"La Réunion", correct:true},
+        {text:"La Martinique", correct:false},
+        {text:"La Guadeloupe", correct:false},
+        {text:"Saint-Pierre-et-Miquelon", correct:false},
+      ],
+      explain:"La Réunion est une île française de l’océan Indien."
+    },
+    { q:"Quelle est la population approximative de la France en 2025 ?",
+      answers:[
+        {text:"Environ 68,6 millions", correct:true},
+        {text:"Environ 52 millions", correct:false},
+        {text:"Environ 85 millions", correct:false},
+        {text:"Environ 60 millions (métropole seule)", correct:false},
+      ],
+      explain:"L’ordre de grandeur est autour de 68–69 millions d’habitants en incluant l’outre-mer."
+    },
+    { q:"Quel fleuve traverse Paris ?",
+      answers:[
+        {text:"La Seine", correct:true},
+        {text:"La Loire", correct:false},
+        {text:"Le Rhône", correct:false},
+        {text:"La Garonne", correct:false},
+      ],
+      explain:"Paris est traversée par la Seine."
+    },
+    { q:"Lequel de ces pays partage des frontières terrestres avec la France ?",
+      answers:[
+        {text:"L’Italie", correct:true},
+        {text:"La Suède", correct:false},
+        {text:"La Pologne", correct:false},
+        {text:"La Grèce", correct:false},
+      ],
+      explain:"L’Italie est un pays voisin avec frontière terrestre."
+    },
+    { q:"Quel pays a une frontière avec la France métropolitaine au nord-est ?",
+      answers:[
+        {text:"L’Allemagne", correct:true},
+        {text:"Le Maroc", correct:false},
+        {text:"L’Irlande", correct:false},
+        {text:"La Tunisie", correct:false},
+      ],
+      explain:"L’Allemagne est au nord-est de la France métropolitaine."
+    },
+    { q:"Où se trouvent les principales activités économiques en France ?",
+      answers:[
+        {text:"Surtout dans les grandes aires urbaines et régions dynamiques (métropoles)", correct:true},
+        {text:"Uniquement dans les zones rurales", correct:false},
+        {text:"Uniquement en montagne", correct:false},
+        {text:"Uniquement en outre-mer", correct:false},
+      ],
+      explain:"Les activités économiques sont fortement concentrées dans les métropoles et grands pôles urbains."
+    },
+    { q:"Parmi ces pays, lequel attire le plus de visiteurs chaque année ?",
+      answers:[
+        {text:"La France", correct:true},
+        {text:"La Finlande", correct:false},
+        {text:"La Belgique", correct:false},
+        {text:"La Suisse", correct:false},
+      ],
+      explain:"La France est régulièrement classée parmi les premières destinations touristiques mondiales."
+    },
+    { q:"Où habite la majorité des Français ?",
+      answers:[
+        {text:"Dans des zones urbaines et périurbaines", correct:true},
+        {text:"Uniquement en montagne", correct:false},
+        {text:"Majoritairement dans les DOM uniquement", correct:false},
+        {text:"Uniquement dans des villages isolés", correct:false},
+      ],
+      explain:"La population est majoritairement urbaine/périurbaine."
+    },
+    { q:"Quelle région est la plus peuplée ?",
+      answers:[
+        {text:"Île-de-France", correct:true},
+        {text:"Bretagne", correct:false},
+        {text:"Corse", correct:false},
+        {text:"Centre-Val de Loire", correct:false},
+      ],
+      explain:"L’Île-de-France est la région la plus peuplée."
+    },
+    { q:"Quelle ville française fait partie des 10 plus grandes métropoles du pays ?",
+      answers:[
+        {text:"Toulouse", correct:true},
+        {text:"Reims (moins grande que le top 10 selon les classements)", correct:false},
+        {text:"Annecy", correct:false},
+        {text:"Ajaccio", correct:false},
+      ],
+      explain:"Toulouse figure généralement parmi les plus grandes métropoles/villes françaises."
+    },
+    { q:"Lequel de ces départements de France est le plus touristique ?",
+      answers:[
+        {text:"Corse-du-Sud", correct:true},
+        {text:"Creuse", correct:false},
+        {text:"Haute-Marne", correct:false},
+        {text:"Lozère", correct:false},
+      ],
+      explain:"Certains classements récents placent la Corse très haut en nuitées touristiques."
+    },
+    { q:"Quand peut-on visiter gratuitement des lieux culturels en France ?",
+      answers:[
+        {text:"Souvent le premier dimanche du mois (dans certains musées/lieux, selon conditions)", correct:true},
+        {text:"Uniquement le 25 décembre", correct:false},
+        {text:"Tous les jours sans exception", correct:false},
+        {text:"Seulement pendant les élections", correct:false},
+      ],
+      explain:"De nombreux musées nationaux proposent la gratuité le 1er dimanche du mois (souvent hors été)."
+    },
+    { q:"Combien de personnes parlent français dans le monde ?",
+      answers:[
+        {text:"Environ 320 millions", correct:true},
+        {text:"Environ 80 millions", correct:false},
+        {text:"Environ 1 milliard", correct:false},
+        {text:"Environ 40 millions", correct:false},
+      ],
+      explain:"Les estimations tournent autour de 300+ millions de francophones dans le monde."
+    },
+    { q:"Qui était Marguerite Yourcenar ?",
+      answers:[
+        {text:"Une écrivaine française (première femme à l’Académie française)", correct:true},
+        {text:"Une reine de France", correct:false},
+        {text:"Une peintre impressionniste", correct:false},
+        {text:"Une résistante uniquement", correct:false},
+      ],
+      explain:"Marguerite Yourcenar est une grande auteure, première femme élue à l’Académie française."
+    },
+    { q:"Quel peintre est français ?",
+      answers:[
+        {text:"Claude Monet", correct:true},
+        {text:"Pablo Picasso (espagnol, même s’il a vécu en France)", correct:false},
+        {text:"Vincent van Gogh (néerlandais)", correct:false},
+        {text:"Frida Kahlo (mexicaine)", correct:false},
+      ],
+      explain:"Claude Monet est un peintre français majeur de l’impressionnisme."
+    },
+    { q:"Quel musée est situé à Paris ?",
+      answers:[
+        {text:"Le musée du Louvre", correct:true},
+        {text:"Le musée Guggenheim (New York)", correct:false},
+        {text:"Le Prado (Madrid)", correct:false},
+        {text:"Les Offices (Florence)", correct:false},
+      ],
+      explain:"Le Louvre est un musée majeur situé à Paris."
+    },
+    { q:"Qui était Auguste Rodin ?",
+      answers:[
+        {text:"Un sculpteur français", correct:true},
+        {text:"Un compositeur baroque", correct:false},
+        {text:"Un roi capétien", correct:false},
+        {text:"Un explorateur", correct:false},
+      ],
+      explain:"Rodin est un célèbre sculpteur (ex : « Le Penseur »)."
+    },
+    { q:"Quel est le classement de la langue française parmi les langues les plus parlées dans le monde ?",
+      answers:[
+        {text:"Environ 5e", correct:true},
+        {text:"1re", correct:false},
+        {text:"10e", correct:false},
+        {text:"20e", correct:false},
+      ],
+      explain:"Selon de nombreuses sources, le français se situe autour de la 5e place mondiale (selon critères)."
+    },
+    { q:"Quelle cathédrale célèbre a été en partie détruite par un incendie en 2019 ?",
+      answers:[
+        {text:"Notre-Dame de Paris", correct:true},
+        {text:"La cathédrale de Chartres", correct:false},
+        {text:"La basilique du Sacré-Cœur", correct:false},
+        {text:"La cathédrale de Reims", correct:false},
+      ],
+      explain:"Notre-Dame de Paris a subi un incendie majeur en 2019."
+    },
+    { q:"Qui était une écrivaine française célèbre ?",
+      answers:[
+        {text:"Simone de Beauvoir", correct:true},
+        {text:"Marie Curie (scientifique)", correct:false},
+        {text:"Édith Piaf (chanteuse)", correct:false},
+        {text:"Camille Claudel (sculptrice)", correct:false},
+      ],
+      explain:"Simone de Beauvoir est une écrivaine et philosophe française majeure."
+    },
+    { q:"Qui était un célèbre musicien français ?",
+      answers:[
+        {text:"Claude Debussy", correct:true},
+        {text:"Ludwig van Beethoven (allemand)", correct:false},
+        {text:"Wolfgang A. Mozart (autrichien)", correct:false},
+        {text:"Antonio Vivaldi (italien)", correct:false},
+      ],
+      explain:"Debussy est un compositeur français emblématique."
+    },
+    { q:"Qui était Auguste Renoir ?",
+      answers:[
+        {text:"Un peintre impressionniste français", correct:true},
+        {text:"Un écrivain du XIXe siècle", correct:false},
+        {text:"Un général de la Résistance", correct:false},
+        {text:"Un président de la République", correct:false},
+      ],
+      explain:"Renoir est un peintre français, figure de l’impressionnisme."
+    },
+    { q:"Quelle fête est française ?",
+      answers:[
+        {text:"Le 14 juillet (Fête nationale)", correct:true},
+        {text:"Thanksgiving", correct:false},
+        {text:"Diwali", correct:false},
+        {text:"Hanami", correct:false},
+      ],
+      explain:"Le 14 juillet est la fête nationale en France."
+    },
+  ];
+
+  function buildAllShuffles() {
+    return QUESTIONS.map(q => shuffle(q.answers));
+  }
+
+  const state = {
+    i: 0,
+    selected: Array(QUESTIONS.length).fill(null),
+    checked: Array(QUESTIONS.length).fill(false),
+    shuffledAnswers: buildAllShuffles(),
+  };
+
+  const el = {
+    counter: document.getElementById("counter"),
+    scoreLive: document.getElementById("scoreLive"),
+    bar: document.getElementById("bar"),
+    questionText: document.getElementById("questionText"),
+    answersForm: document.getElementById("answersForm"),
+    prevBtn: document.getElementById("prevBtn"),
+    checkBtn: document.getElementById("checkBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    feedback: document.getElementById("feedback"),
+    feedbackTitle: document.getElementById("feedbackTitle"),
+    feedbackExplain: document.getElementById("feedbackExplain"),
+    feedbackMore: document.getElementById("feedbackMore"),
+    summaryCard: document.getElementById("summaryCard"),
+    finalScore: document.getElementById("finalScore"),
+    restartBtn: document.getElementById("restartBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    resetTopBtn: document.getElementById("resetTopBtn"),
+    reviewBtn: document.getElementById("reviewBtn"),
+    reviewList: document.getElementById("reviewList")
+  };
+
+  function ensureShuffled(idx){ return state.shuffledAnswers[idx]; }
+  function isCorrect(idx){
+    const shuffled = ensureShuffled(idx);
+    const chosen = state.selected[idx];
+    if (chosen === null) return false;
+    return shuffled[chosen]?.correct === true;
+  }
+  function score(){
+    let s=0;
+    for (let k=0;k<QUESTIONS.length;k++){
+      if (state.checked[k] && isCorrect(k)) s++;
+    }
+    return s;
+  }
+  function correctIndex(idx){
+    const shuffled = ensureShuffled(idx);
+    return shuffled.findIndex(a => a.correct);
+  }
+
+  
+  function applyAnswerClasses(idx){
+    const labels = [...el.answersForm.querySelectorAll("label.answer")];
+    const chosen = state.selected[idx];
+    const checked = state.checked[idx];
+    const cIdx = correctIndex(idx);
+
+    labels.forEach((lab, optIndex) => {
+      lab.classList.remove("selected","correct","wrong");
+      if (!checked && chosen === optIndex) lab.classList.add("selected");
+      if (checked){
+        if (optIndex === cIdx) lab.classList.add("correct");
+        if (chosen === optIndex && chosen !== cIdx) lab.classList.add("wrong");
+      }
+    });
+  }
+
+function render(){
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const shuffled = ensureShuffled(idx);
+
+    el.counter.textContent = `Question ${idx+1} / ${QUESTIONS.length}`;
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.bar.style.width = `${((idx) / Math.max(1, QUESTIONS.length-1)) * 100}%`;
+
+    el.questionText.textContent = q.q;
+    el.answersForm.innerHTML = "";
+
+    shuffled.forEach((ans,optIndex)=>{
+      const id = `q${idx}_a${optIndex}`;
+
+      const label = document.createElement("label");
+      label.className = "answer";
+      label.setAttribute("for", id);
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "answer";
+      input.id = id;
+      input.value = optIndex;
+      input.checked = (state.selected[idx] === optIndex);
+      input.disabled = state.checked[idx];
+
+      input.addEventListener("change", ()=>{
+        state.selected[idx] = optIndex;
+        
+        applyAnswerClasses(idx);
+el.checkBtn.disabled = false;
+        el.nextBtn.disabled = true;
+        hideFeedback();
+      });
+
+      const key = document.createElement("span");
+      key.className = "optkey";
+      key.textContent = (LETTERS[optIndex] ?? "").toString();
+
+      const span = document.createElement("span");
+      span.textContent = ans.text;
+
+      label.appendChild(input);
+      label.appendChild(key);
+      label.appendChild(span);
+      el.answersForm.appendChild(label);
+    });
+
+    el.prevBtn.disabled = (idx === 0);
+    el.checkBtn.disabled = (state.selected[idx] === null || state.checked[idx]);
+    el.nextBtn.disabled = !state.checked[idx];
+
+    if (state.checked[idx]) showFeedback(); else hideFeedback();
+  }
+
+  function showFeedback(){
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const chosen = state.selected[idx];
+    const ok = isCorrect(idx);
+    cqSfx(ok ? 'correct' : 'wrong');
+
+    const cIdx = correctIndex(idx);
+    const correctLetter = LETTERS[cIdx] ?? "—";
+    const chosenLetter  = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+
+    el.feedback.className = "feedback " + (ok ? "good" : "bad");
+    el.feedback.style.display = "block";
+    el.feedbackTitle.textContent = ok ? "✅ Bonne réponse" : "❌ Mauvaise réponse";
+    el.feedbackExplain.textContent = q.explain;
+    el.feedbackMore.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter}`;
+  }
+
+  function hideFeedback(){
+    el.feedback.style.display = "none";
+    el.feedback.className = "feedback";
+    el.feedbackTitle.textContent = "";
+    el.feedbackExplain.textContent = "";
+    el.feedbackMore.textContent = "";
+  }
+
+  function check(){
+    const idx = state.i;
+    if (state.selected[idx] === null) return;
+
+    state.checked[idx] = true;
+    [...el.answersForm.querySelectorAll("input")].forEach(inp => inp.disabled = true);
+
+    
+
+    applyAnswerClasses(idx);
+showFeedback();
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.checkBtn.disabled = true;
+    el.nextBtn.disabled = false;
+
+    if (state.checked.every(Boolean)) showSummary();
+  }
+
+  function next(){ if (state.i < QUESTIONS.length-1){ state.i++; render(); } else showSummary(); }
+  function prev(){ if (state.i>0){ state.i--; render(); } }
+
+  function showSummary(){
+    const s = score();
+    el.finalScore.textContent = `Score final : ${s} / ${QUESTIONS.length}`;
+    el.summaryCard.style.display = "block";
+    el.summaryCard.classList.remove("summary");
+    el.summaryCard.scrollIntoView({ behavior:"smooth", block:"start" });
+    try { civiquizRecord(score(), QUESTIONS.length); } catch(e) {}
+
+  }
+
+  function restart(){
+    state.i = 0;
+    state.selected.fill(null);
+    state.checked.fill(false);
+    state.shuffledAnswers = buildAllShuffles(); // nouveau mélange
+    el.reviewList.style.display = "none";
+    el.reviewBtn.textContent = "Revoir les réponses";
+    el.summaryCard.style.display = "none";
+    hideFeedback();
+    render();
+  }
+
+  function resetQuiz(){
+    if (!confirm("Remettre le QCM à zéro ? (Toutes les réponses seront effacées)")) return;
+    restart();
+  }
+
+  function toggleReview(){
+    const isHidden = (el.reviewList.style.display === "none");
+    if (!isHidden){
+      el.reviewList.style.display = "none";
+      el.reviewBtn.textContent = "Revoir les réponses";
+      return;
+    }
+
+    el.reviewList.innerHTML = "";
+    QUESTIONS.forEach((q,idx)=>{
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const ok = state.checked[idx] && isCorrect(idx);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ok ? "ok" : "ko");
+      badge.textContent = ok ? "OK" : "À revoir";
+
+      const title = document.createElement("strong");
+      title.textContent = `Q${idx+1}. ${q.q}`;
+
+      meta.appendChild(badge);
+      meta.appendChild(title);
+
+      const chosen = state.selected[idx];
+      const cIdx = correctIndex(idx);
+      const chosenLetter  = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+      const correctLetter = LETTERS[cIdx] ?? "—";
+
+      const p = document.createElement("p");
+      p.style.margin = "8px 0 0";
+      p.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter} — ${q.explain}`;
+
+      li.appendChild(meta);
+      li.appendChild(p);
+      el.reviewList.appendChild(li);
+    });
+
+    el.reviewList.style.display = "grid";
+    el.reviewBtn.textContent = "Masquer la revue";
+  }
+
+  el.checkBtn.addEventListener("click", check);
+  el.nextBtn.addEventListener("click", next);
+  el.prevBtn.addEventListener("click", prev);
+  el.restartBtn.addEventListener("click", restart);
+  el.resetBtn.addEventListener("click", resetQuiz);
+  el.resetTopBtn.addEventListener("click", resetQuiz);
+  el.reviewBtn.addEventListener("click", toggleReview);
+
+  // Navigation rapide
+  document.getElementById("homeTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("homeBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("moduleTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../cr/index.html"; });
+  document.getElementById("moduleBtn")?.addEventListener("click", ()=>{ window.location.href = "../../cr/index.html"; });
+
+  render();
+
+  function _cqTodayKey(){
+    const d=new Date();
+    const yyyy=d.getFullYear(), mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function _cqGetStore(){ try{ return JSON.parse(localStorage.getItem('civiquiz_store')||'{}'); } catch(e){ return {}; } }
+  function _cqSetStore(obj){ localStorage.setItem('civiquiz_store', JSON.stringify(obj)); }
+  function _cqBumpStreak(store){
+    const t=_cqTodayKey();
+    const last=store.lastPlayDate;
+    if(!last){ store.streak=1; store.lastPlayDate=t; return; }
+    if(last===t) return;
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    store.streak = (last===yk) ? (store.streak||1)+1 : 1;
+    store.lastPlayDate=t;
+  }
+  function civiquizRecord(score, total){
+    const store=_cqGetStore();
+    store.xp = store.xp || 0;
+    store[CIVIQUIZ_LEVEL] = store[CIVIQUIZ_LEVEL] || {};
+    const mod = store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] || { attempts:0, bestScore:null, totalQuestions: total };
+    mod.attempts = (mod.attempts||0) + 1;
+    mod.totalQuestions = total;
+    mod.lastScore = score;
+    mod.lastAt = Date.now();
+    if(mod.bestScore==null || score > mod.bestScore) mod.bestScore = score;
+
+    store.xp += 10 + (2 * score);
+    _cqBumpStreak(store);
+    store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] = mod;
+    // V3: badges
+    cqUpdateBadgesLocal(store);
+    _cqSetStore(store);
+  }
+  function civiquizRecordMistakes() {
+    try {
+      const store = _cqGetStore();
+      store.mistakes = store.mistakes || [];
+      const existing = new Set(store.mistakes.map(m => m.id));
+      const now = Date.now();
+
+      for (let k = 0; k < QUESTIONS.length; k++) {
+        if (!state.checked[k]) continue;
+        const shuffled = ensureShuffled(k);
+        const chosen = state.selected[k];
+        const ok = (chosen !== null) && (shuffled[chosen]?.correct === true);
+        if (ok) continue;
+
+        const correct = shuffled.find(a => a.correct)?.text || "";
+        const chosenText = (chosen !== null ? (shuffled[chosen]?.text || "") : "");
+        const id = "CR-histoire-" + String(k+1).padStart(3,'0');
+
+        if (!existing.has(id)) {
+          store.mistakes.unshift({
+            id,
+            level: "CR",
+            module: "histoire",
+            q: QUESTIONS[k].q,
+            correct,
+            chosen: chosenText,
+            explain: QUESTIONS[k].explain || "",
+            at: now
+          });
+          existing.add(id);
+        }
+      }
+
+      store.mistakes = store.mistakes.slice(0, 250);
+      _cqSetStore(store);
+    } catch(e) {
+      console.warn("Mistakes record failed", e);
+    }
+  }
+
+
+  window.addEventListener('load', ()=>{
+    if(location.hash === '#reset'){
+      setTimeout(()=>{
+        try{
+          const btn=document.getElementById('resetTopBtn') || document.getElementById('resetBtn');
+          if(btn) btn.click();
+        }catch(e){}
+      }, 250);
+    }
+  });
+
+</script>
+</body>
+</html>

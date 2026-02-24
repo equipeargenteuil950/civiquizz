@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QCM (CSP) – Principes et valeurs de la République</title>
+  <style>
+    :root { --radius: 14px; --pad: 16px; --max: 920px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#f6f7fb; color:#111; }
+    header { background:#0b3d91; color:#fff; padding: 18px; }
+    header .wrap, main .wrap { max-width: var(--max); margin: 0 auto; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; opacity:.9; font-size: 14px; }
+    main { padding: 18px; }
+    .card { background:#fff; border-radius: var(--radius); padding: var(--pad); box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .row { display:flex; gap: 12px; flex-wrap: wrap; align-items:center; }
+    .spacer { flex: 1; }
+    .pill { font-size: 12px; background:#eef2ff; padding: 6px 10px; border-radius: 999px; }
+    .progress { height: 10px; background:#e9ecf5; border-radius: 999px; overflow:hidden; }
+    .progress > div { height: 100%; width: 0%; background:#2b6cb0; transition: width .25s ease; }
+    h2 { font-size: 18px; margin: 10px 0 10px; }
+    .question { font-size: 16px; margin: 8px 0 14px; }
+    .answers { display: grid; gap: 10px; }
+    label.answer{
+      display:flex; gap:10px; align-items:flex-start;
+      border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; cursor:pointer;
+      transition: transform .05s ease, border-color .15s ease, background .15s ease;
+      background:#fff;
+    }
+    label.answer:hover { border-color:#c7d2fe; background:#f8fafc; }
+    input[type="radio"]{ margin-top:2px; }
+    .btn{
+      border:0; background:#111827; color:#fff; padding:10px 14px; border-radius:12px;
+      cursor:pointer; font-weight:600;
+    }
+    .btn.secondary{ background:#e5e7eb; color:#111; }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+    .feedback{
+      margin-top:14px; border-radius:12px; padding:12px;
+      border:1px solid #e6e8f0; background:#fafafa; display:none;
+    }
+    .feedback.good{ border-color:#86efac; background:#f0fdf4; }
+    .feedback.bad{ border-color:#fca5a5; background:#fef2f2; }
+    .feedback .title{ font-weight:800; margin-bottom:6px; }
+    .explain{ margin:0; line-height:1.4; }
+    .small{ font-size:12px; color:#4b5563; }
+    .summary{ display:none; }
+    .summary h2{ margin-top:0; }
+    .list{ margin:10px 0 0; padding:0; list-style:none; display:grid; gap:10px; }
+    .item{ border:1px solid #e6e8f0; border-radius:12px; padding:10px 12px; background:#fff; }
+    .item .meta{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .badge{ font-size:12px; padding:4px 8px; border-radius:999px; background:#eef2ff; }
+    .badge.ok{ background:#dcfce7; }
+    .badge.ko{ background:#fee2e2; }
+    footer{ padding:18px; text-align:center; color:#6b7280; font-size:12px; }
+    code.kbd{ background:#111827; color:#fff; padding:2px 6px; border-radius:6px; }
+  
+    /* --- UI "jeu" : 2 colonnes + badge A/B/C/D --- */
+    @media (min-width: 820px){
+      .answers{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .answers{ grid-template-columns: 1fr; }
+    .optkey{
+      display:inline-flex; align-items:center; justify-content:center;
+      width: 28px; height: 28px; min-width:28px;
+      border-radius: 999px;
+      background:#111827; color:#fff;
+      font-weight:800; font-size:12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,.10);
+      margin-top: 1px;
+    }
+    label.answer{ align-items:center; }
+    label.answer span:last-child{ min-width:0; } /* évite les débordements */
+    
+
+    /* ✅ Style “jeu” + sélection très visible + 2 colonnes sur écran large */
+    .answers { display:grid; gap: 12px; }
+    @media (min-width: 920px){ .answers { grid-template-columns: 1fr 1fr; } }
+    label.answer { position: relative; }
+    label.answer.selected { border-color:#60a5fa; background:#eff6ff; box-shadow: 0 0 0 3px rgba(96,165,250,.22) inset; }
+    label.answer.correct  { border-color:#22c55e; background:#ecfdf5; }
+    label.answer.wrong    { border-color:#ef4444; background:#fef2f2; }
+    label.answer.selected .optkey { background:#60a5fa; color:#fff; border-color: transparent; }
+    label.answer.correct  .optkey { background:#22c55e; color:#fff; border-color: transparent; }
+    label.answer.wrong    .optkey { background:#ef4444; color:#fff; border-color: transparent; }
+
+</style>
+</head>
+<body>
+  <div style="background:#0b3d91;color:#fff;padding:10px 14px;">
+    <div style="max-width:920px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <strong style="font-size:13px;">CiviQuiz</strong>
+      <span style="opacity:.9;font-size:13px;">• CSP • Principes & valeurs</span>
+      <span style="flex:1;"></span>
+      <a href="../../csp/index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">← Modules</a>
+      <a href="../../index.html" style="color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:6px 10px;border-radius:12px;font-size:12px;">Accueil</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <h1>QCM (CSP) – Principes et valeurs de la République</h1>
+      <p>Interactif • 37 questions • Correction + explications • Réponses mélangées (au démarrage)</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="card" id="quizCard">
+        <div class="row">
+          <span class="pill" id="counter">Question 1</span>
+          <span class="pill" id="scoreLive">Score : 0</span>
+          <div class="spacer"></div>
+          <button class="btn secondary" id="resetTopBtn" type="button">Remettre à zéro</button>
+          <button class="btn secondary" id="moduleTopBtn" type="button">Modules</button>
+          <button class="btn secondary" id="homeTopBtn" type="button">Accueil</button>
+          <span class="small">Astuce : valide puis passe à la suivante</span>
+        </div>
+
+        <div style="margin-top:12px" class="progress" aria-label="Progression">
+          <div id="bar"></div>
+        </div>
+
+        <h2>Question</h2>
+        <div class="question" id="questionText"></div>
+
+        <form id="answersForm" class="answers"></form>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+          <div class="spacer"></div>
+          <button class="btn" id="checkBtn" type="button" disabled>Valider</button>
+          <button class="btn secondary" id="nextBtn" type="button" disabled>Suivant →</button>
+        </div>
+
+        <div id="feedback" class="feedback" role="status" aria-live="polite">
+          <div class="title" id="feedbackTitle"></div>
+          <p class="explain" id="feedbackExplain"></p>
+          <p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+        </div>
+      </div>
+
+      <div class="card summary" id="summaryCard" style="margin-top:16px">
+        <h2>Résultat</h2>
+        <p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+        <div class="row">
+          <button class="btn" id="restartBtn" type="button">Recommencer</button>
+          <button class="btn secondary" id="resetBtn" type="button">Remettre le QCM à zéro</button>
+          <button class="btn secondary" id="moduleBtn" type="button">Retour modules</button>
+          <button class="btn secondary" id="homeBtn" type="button">Accueil</button>
+          <button class="btn secondary" id="reviewBtn" type="button">Revoir les réponses</button>
+        </div>
+        <ul class="list" id="reviewList" style="display:none"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Fichier autonome : enregistre en <code class="kbd">qcm.html</code> puis ouvre-le dans ton navigateur.
+  </footer>
+
+<script>
+  
+  const CIVIQUIZ_LEVEL = "csp";
+  const CIVIQUIZ_MODULE = "principes";
+  const CIVIQUIZ_MODULE_TITLE = "Principes & valeurs";
+function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  const LETTERS = ["A","B","C","D"];
+
+  // ---------- V3: SFX + badge toast ----------
+  function cqBeep(freq=660, dur=0.08, vol=0.06){
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      const ctx = cqBeep._ctx || (cqBeep._ctx = new AC());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine'; o.frequency.value=freq; g.gain.value=vol;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }catch(e){}
+  }
+  function cqSfx(type){
+    if(type==='correct'){ cqBeep(740,0.07,0.06); try{navigator.vibrate && navigator.vibrate(18);}catch(e){} }
+    if(type==='wrong'){ cqBeep(220,0.10,0.05); try{navigator.vibrate && navigator.vibrate([22,18,22]);}catch(e){} }
+    if(type==='badge'){ cqBeep(880,0.06,0.06); setTimeout(()=>cqBeep(990,0.06,0.05),70); try{navigator.vibrate && navigator.vibrate([12,18,12,18,12]);}catch(e){} }
+  }
+  function cqToast(title, sub, ico='🏆'){
+    let host = document.querySelector('.toast-stack');
+    if(!host){
+      host = document.createElement('div');
+      host.className='toast-stack';
+      host.style.cssText='position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:10px;';
+      document.body.appendChild(host);
+    }
+    const el=document.createElement('div');
+    el.className='toast badge';
+    el.style.cssText='width:min(360px,calc(100vw - 32px));background:linear-gradient(135deg,#111827,#0b3d91);color:#fff;border-radius:16px;padding:12px 12px;box-shadow:0 18px 60px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start;';
+    el.innerHTML = `<div style="font-size:20px;line-height:1;margin-top:2px">${ico}</div><div><p style="font-weight:900;font-size:14px;margin:0">${title}</p>${sub?`<p style="opacity:.85;font-size:12px;margin:2px 0 0;line-height:1.2">${sub}</p>`:''}</div><span style="margin-left:auto;background:rgba(255,255,255,.12);padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800">+1</span>`;
+    host.appendChild(el);
+    setTimeout(()=>{ el.style.opacity='0'; el.style.transform='translateY(-6px)'; el.style.transition='all .18s ease'; }, 3200);
+    setTimeout(()=>{ el.remove(); }, 3500);
+  }
+  const CQ_BADGE_INFO = {
+    first_play:{ico:'🎉',title:'Premier pas',desc:'Terminer un quiz (module) ou un examen'},
+    streak_3:{ico:'🔥',title:'Série 3 jours',desc:'Jouer 3 jours d’affilée'},
+    streak_10:{ico:'🔥',title:'Série 10 jours',desc:'Jouer 10 jours d’affilée'},
+    xp_200:{ico:'⭐',title:'200 XP',desc:'Atteindre 200 XP'},
+    xp_500:{ico:'⭐',title:'500 XP',desc:'Atteindre 500 XP'},
+    xp_1000:{ico:'⭐',title:'1000 XP',desc:'Atteindre 1000 XP'},
+    modules_5_perfect:{ico:'💎',title:'5 modules parfaits',desc:'Obtenir 100% sur les 5 modules d’un niveau'}
+  };
+  function cqAwardLocal(store, code){
+    store.badges = store.badges || {};
+    if(store.badges[code]) return false;
+    store.badges[code] = { at: Date.now() };
+    const info = CQ_BADGE_INFO[code];
+    if(info){
+      cqSfx('badge');
+      cqToast('Trophée débloqué : ' + info.title, info.desc, info.ico);
+    }
+    return true;
+  }
+  function cqUpdateBadgesLocal(store){
+    cqAwardLocal(store,'first_play');
+    if((store.streak||0) >= 3) cqAwardLocal(store,'streak_3');
+    if((store.streak||0) >= 10) cqAwardLocal(store,'streak_10');
+    if((store.xp||0) >= 200) cqAwardLocal(store,'xp_200');
+    if((store.xp||0) >= 500) cqAwardLocal(store,'xp_500');
+    if((store.xp||0) >= 1000) cqAwardLocal(store,'xp_1000');
+  }
+
+
+  // ✅ QCM "Principes et valeurs de la République" (37 questions)
+  // Réponses volontairement plausibles (un peu plus difficiles)
+  const QUESTIONS = [
+    { q:"À quoi correspond la date du 14 juillet ?",
+      answers:[
+        {text:"À la fête nationale (Révolution française / prise de la Bastille et Fête de la Fédération)", correct:true},
+        {text:"À la proclamation de la Ve République", correct:false},
+        {text:"À la signature du traité de Maastricht", correct:false},
+        {text:"À la création de l’euro", correct:false},
+      ],
+      explain:"Le 14 juillet est la fête nationale : il renvoie à la prise de la Bastille (1789) et à la Fête de la Fédération (1790)."
+    },
+    { q:"Quel est l’un des symboles de la République française ?",
+      answers:[
+        {text:"Marianne", correct:true},
+        {text:"La couronne royale", correct:false},
+        {text:"Le sceptre", correct:false},
+        {text:"Le drapeau européen", correct:false},
+      ],
+      explain:"Marianne est une figure symbolique de la République."
+    },
+    { q:"Le principe d’égalité signifie que :",
+      answers:[
+        {text:"La loi est la même pour tous (mêmes droits et mêmes devoirs)", correct:true},
+        {text:"Tout le monde gagne le même salaire", correct:false},
+        {text:"Tout le monde doit penser pareil", correct:false},
+        {text:"Les différences sont interdites", correct:false},
+      ],
+      explain:"L’égalité républicaine signifie l’égalité devant la loi, sans discrimination."
+    },
+    { q:"« Liberté, égalité, fraternité », c’est :",
+      answers:[
+        {text:"La devise de la République française", correct:true},
+        {text:"Le nom de l’hymne national", correct:false},
+        {text:"Le slogan d’un parti politique", correct:false},
+        {text:"Une loi européenne", correct:false},
+      ],
+      explain:"« Liberté, Égalité, Fraternité » est la devise de la République."
+    },
+    { q:"A-t-on le droit d'insulter publiquement quelqu’un parce qu’il est différent (handicap, apparence physique, sexe…) ?",
+      answers:[
+        {text:"Non, c’est interdit et peut être sanctionné", correct:true},
+        {text:"Oui, si c’est une blague", correct:false},
+        {text:"Oui, si la personne répond", correct:false},
+        {text:"Oui, sur internet uniquement", correct:false},
+      ],
+      explain:"Les insultes publiques et propos discriminatoires peuvent être sanctionnés par la loi."
+    },
+    { q:"Certains métiers peuvent-ils être réservés aux hommes ?",
+      answers:[
+        {text:"Non, le recrutement ne doit pas discriminer selon le sexe (hors rares exceptions légales)", correct:true},
+        {text:"Oui, tous les métiers physiques", correct:false},
+        {text:"Oui, si l’employeur préfère", correct:false},
+        {text:"Oui, si la majorité est d’accord", correct:false},
+      ],
+      explain:"Le principe d’égalité interdit la discrimination liée au sexe, sauf cas très encadrés par la loi."
+    },
+    { q:"De quand date la Constitution de la Ve République ?",
+      answers:[
+        {text:"1958", correct:true},
+        {text:"1905", correct:false},
+        {text:"1789", correct:false},
+        {text:"1946", correct:false},
+      ],
+      explain:"La Ve République est fondée par la Constitution de 1958."
+    },
+    { q:"Le régime de la France est :",
+      answers:[
+        {text:"Une République démocratique", correct:true},
+        {text:"Une monarchie constitutionnelle", correct:false},
+        {text:"Un empire", correct:false},
+        {text:"Une théocratie", correct:false},
+      ],
+      explain:"La France est une République : le pouvoir s’exerce via des institutions démocratiques."
+    },
+    { q:"Lequel de ces symboles représente officiellement la République française ?",
+      answers:[
+        {text:"Marianne", correct:true},
+        {text:"La Tour Eiffel", correct:false},
+        {text:"La Statue de la Liberté", correct:false},
+        {text:"L’Arc de Triomphe", correct:false},
+      ],
+      explain:"Marianne fait partie des symboles officiels liés à la République."
+    },
+    { q:"Où peut-on voir la devise de la République ?",
+      answers:[
+        {text:"Sur les bâtiments publics (mairies, écoles…) et certains documents officiels", correct:true},
+        {text:"Uniquement sur les pièces en euro", correct:false},
+        {text:"Uniquement sur le passeport", correct:false},
+        {text:"Uniquement sur les manuels scolaires", correct:false},
+      ],
+      explain:"La devise est visible sur de nombreux bâtiments publics et supports officiels."
+    },
+    { q:"Quels sont des symboles officiels de la République française ?",
+      answers:[
+        {text:"Drapeau tricolore, Marianne, devise, hymne national", correct:true},
+        {text:"Tour Eiffel, baguette, béret, vin", correct:false},
+        {text:"Uniquement le coq", correct:false},
+        {text:"Le drapeau européen et l’euro", correct:false},
+      ],
+      explain:"Les symboles officiels incluent notamment le drapeau, Marianne, la devise et l’hymne national."
+    },
+    { q:"Qu’est-ce que l’égalité ?",
+      answers:[
+        {text:"L’égalité en droits et devant la loi, sans discrimination", correct:true},
+        {text:"L’obligation d’avoir la même opinion", correct:false},
+        {text:"L’interdiction d’être différent", correct:false},
+        {text:"L’égalité des goûts personnels", correct:false},
+      ],
+      explain:"L’égalité républicaine est d’abord l’égalité devant la loi."
+    },
+    { q:"Que signifie la liberté ?",
+      answers:[
+        {text:"Pouvoir faire des choix dans le respect des lois et des autres", correct:true},
+        {text:"Faire tout ce qu’on veut sans limites", correct:false},
+        {text:"Ne jamais obéir à aucune règle", correct:false},
+        {text:"Avoir toujours raison", correct:false},
+      ],
+      explain:"La liberté s’exerce dans un cadre : respect d’autrui, de la loi, et de l’ordre public."
+    },
+    { q:"Que signifie le mot « fraternité » dans la devise française ?",
+      answers:[
+        {text:"Solidarité et esprit d’entraide entre citoyens", correct:true},
+        {text:"Être tous de la même famille", correct:false},
+        {text:"Avoir les mêmes origines", correct:false},
+        {text:"Ne jamais être en désaccord", correct:false},
+      ],
+      explain:"La fraternité renvoie à l’entraide, la solidarité et la cohésion sociale."
+    },
+    { q:"Quel animal est un symbole de la France ?",
+      answers:[
+        {text:"Le coq", correct:true},
+        {text:"L’aigle", correct:false},
+        {text:"Le lion", correct:false},
+        {text:"Le taureau", correct:false},
+      ],
+      explain:"Le coq est un symbole traditionnel de la France (même s’il n’est pas l’emblème officiel comme le drapeau)."
+    },
+    { q:"Quel est l’un des rôles des associations ?",
+      answers:[
+        {text:"Rassembler des personnes autour d’un projet (sport, culture, solidarité…)", correct:true},
+        {text:"Remplacer les tribunaux", correct:false},
+        {text:"Voter les lois", correct:false},
+        {text:"Nommer le gouvernement", correct:false},
+      ],
+      explain:"Les associations permettent l’action collective : sport, culture, entraide, actions citoyennes…"
+    },
+    { q:"Quel est le nom de l'hymne national ?",
+      answers:[
+        {text:"La Marseillaise", correct:true},
+        {text:"L’Ode à la joie", correct:false},
+        {text:"Le Chant du départ", correct:false},
+        {text:"La Parisienne", correct:false},
+      ],
+      explain:"L’hymne national français est La Marseillaise."
+    },
+    { q:"Quel symbole de la République française est tricolore ?",
+      answers:[
+        {text:"Le drapeau français", correct:true},
+        {text:"Marianne", correct:false},
+        {text:"Le coq", correct:false},
+        {text:"Le bonnet phrygien", correct:false},
+      ],
+      explain:"Le drapeau tricolore (bleu-blanc-rouge) est un symbole officiel."
+    },
+    { q:"Quelle est la date de la fête nationale française ?",
+      answers:[
+        {text:"Le 14 juillet", correct:true},
+        {text:"Le 11 novembre", correct:false},
+        {text:"Le 8 mai", correct:false},
+        {text:"Le 1er mai", correct:false},
+      ],
+      explain:"La fête nationale française est célébrée le 14 juillet."
+    },
+    { q:"Quelle est la devise de la République française ?",
+      answers:[
+        {text:"Liberté, Égalité, Fraternité", correct:true},
+        {text:"Unité, Travail, Justice", correct:false},
+        {text:"Ordre, Nation, Autorité", correct:false},
+        {text:"Paix, Progrès, Tradition", correct:false},
+      ],
+      explain:"La devise officielle est « Liberté, Égalité, Fraternité »."
+    },
+    { q:"Quelle est la langue officielle de la République française ?",
+      answers:[
+        {text:"Le français", correct:true},
+        {text:"L’anglais", correct:false},
+        {text:"Le latin", correct:false},
+        {text:"Toutes les langues régionales", correct:false},
+      ],
+      explain:"La langue officielle de la République est le français."
+    },
+    { q:"Quelle est la place de la langue française dans la République ?",
+      answers:[
+        {text:"C’est la langue officielle de l’administration et des institutions", correct:true},
+        {text:"Elle est facultative dans les documents officiels", correct:false},
+        {text:"Elle est remplacée par l’anglais dans les services publics", correct:false},
+        {text:"Elle n’est utilisée qu’à l’école", correct:false},
+      ],
+      explain:"Le français est la langue de la République pour les institutions, l’administration et la vie publique."
+    },
+    { q:"Quelle liberté permet à chacun d’exprimer ses idées ?",
+      answers:[
+        {text:"La liberté d’expression", correct:true},
+        {text:"La liberté de circulation", correct:false},
+        {text:"La liberté d’association", correct:false},
+        {text:"La liberté de culte uniquement", correct:false},
+      ],
+      explain:"La liberté d’expression permet d’exprimer des idées et opinions, dans le cadre de la loi."
+    },
+    { q:"Quelle proposition est correcte ? La liberté d'expression :",
+      answers:[
+        {text:"Existe, mais a des limites fixées par la loi (injure, diffamation, haine…)", correct:true},
+        {text:"Permet d’insulter sans conséquence", correct:false},
+        {text:"Permet de menacer librement", correct:false},
+        {text:"Interdit toute critique", correct:false},
+      ],
+      explain:"La liberté d’expression est un droit fondamental, encadré pour protéger autrui et l’ordre public."
+    },
+    { q:"Quelles sont les couleurs du drapeau français ?",
+      answers:[
+        {text:"Bleu, blanc, rouge", correct:true},
+        {text:"Vert, blanc, rouge", correct:false},
+        {text:"Bleu, jaune, rouge", correct:false},
+        {text:"Noir, blanc, rouge", correct:false},
+      ],
+      explain:"Le drapeau français est bleu-blanc-rouge."
+    },
+    { q:"Qu'est-ce que la Marseillaise ?",
+      answers:[
+        {text:"L’hymne national de la France", correct:true},
+        {text:"La devise de la République", correct:false},
+        {text:"La Constitution", correct:false},
+        {text:"Un drapeau officiel", correct:false},
+      ],
+      explain:"La Marseillaise est l’hymne national."
+    },
+    { q:"Qu'est ce qui est traditionnellement organisé sur les Champs Élysées le 14 juillet pour célébrer la fête nationale ?",
+      answers:[
+        {text:"Un défilé militaire", correct:true},
+        {text:"Un vote national", correct:false},
+        {text:"Une séance du Conseil constitutionnel", correct:false},
+        {text:"Une cérémonie de remise des passeports", correct:false},
+      ],
+      explain:"Le 14 juillet, un défilé militaire est traditionnellement organisé à Paris (Champs-Élysées / avenue)."
+    },
+    { q:"Qui est Marianne ?",
+      answers:[
+        {text:"Une figure symbolique représentant la République", correct:true},
+        {text:"La reine de France", correct:false},
+        {text:"La Première ministre", correct:false},
+        {text:"Une héroïne de roman", correct:false},
+      ],
+      explain:"Marianne incarne les valeurs républicaines (liberté, citoyenneté)."
+    },
+    { q:"Une personne peut-elle changer librement de religion ?",
+      answers:[
+        {text:"Oui, la liberté de conscience le permet", correct:true},
+        {text:"Non, c’est interdit", correct:false},
+        {text:"Seulement avec autorisation de l’État", correct:false},
+        {text:"Uniquement à 30 ans", correct:false},
+      ],
+      explain:"La liberté de conscience inclut le droit de changer de religion ou de ne pas croire."
+    },
+    { q:"« La France est une République indivisible, ..., démocratique et sociale ». Complétez cette phrase (article 1er) :",
+      answers:[
+        {text:"laïque", correct:true},
+        {text:"royaliste", correct:false},
+        {text:"fédérale", correct:false},
+        {text:"confessionnelle", correct:false},
+      ],
+      explain:"L’article 1er de la Constitution : « La France est une République indivisible, laïque, démocratique et sociale »."
+    },
+    { q:"En quelle année la loi de séparation des Églises et de l'État a-t-elle été votée ?",
+      answers:[
+        {text:"1905", correct:true},
+        {text:"1958", correct:false},
+        {text:"1789", correct:false},
+        {text:"1881", correct:false},
+      ],
+      explain:"La loi de séparation des Églises et de l’État date de 1905."
+    },
+    { q:"Que permet le principe de laïcité ?",
+      answers:[
+        {text:"La neutralité de l’État et la liberté de conscience", correct:true},
+        {text:"L’obligation d’avoir une religion", correct:false},
+        {text:"La supériorité d’une religion", correct:false},
+        {text:"L’interdiction de toute croyance", correct:false},
+      ],
+      explain:"La laïcité organise un cadre neutre : l’État ne favorise aucune religion et garantit la liberté de conscience."
+    },
+    { q:"Quel droit est garanti par la laïcité ?",
+      answers:[
+        {text:"La liberté de conscience (croire ou ne pas croire)", correct:true},
+        {text:"Le droit d’imposer sa religion", correct:false},
+        {text:"Le droit de refuser toutes les lois", correct:false},
+        {text:"Le droit d’interdire les autres religions", correct:false},
+      ],
+      explain:"La laïcité garantit la liberté de conscience et l’égalité de traitement des citoyens."
+    },
+    { q:"Pourquoi le principe de laïcité doit-il être respecté à l'école ?",
+      answers:[
+        {text:"Pour garantir un cadre neutre, l’égalité et le respect de tous", correct:true},
+        {text:"Pour supprimer toutes les croyances", correct:false},
+        {text:"Pour imposer une religion à tous", correct:false},
+        {text:"Pour interdire toute discussion", correct:false},
+      ],
+      explain:"À l’école publique, la laïcité protège la liberté de conscience et garantit un cadre commun neutre."
+    },
+    { q:"Qu'est-ce que la laïcité ?",
+      answers:[
+        {text:"La neutralité de l’État vis-à-vis des religions et la liberté de conscience", correct:true},
+        {text:"Une religion d’État", correct:false},
+        {text:"L’interdiction de toute religion", correct:false},
+        {text:"Une opinion politique obligatoire", correct:false},
+      ],
+      explain:"La laïcité assure la séparation de l’État et des religions et protège la liberté de conscience."
+    },
+    { q:"Un enfant peut-il refuser d’aller à l’école pour une raison religieuse ?",
+      answers:[
+        {text:"Non, l’instruction est obligatoire et l’école est neutre", correct:true},
+        {text:"Oui, si la famille le souhaite", correct:false},
+        {text:"Oui, sans aucune justification", correct:false},
+        {text:"Oui, seulement en école publique", correct:false},
+      ],
+      explain:"L’instruction est obligatoire : les convictions religieuses ne dispensent pas de l’école (dans le respect du cadre légal)."
+    },
+    { q:"Une personne a-t-elle le droit de ne pas croire en une religion ?",
+      answers:[
+        {text:"Oui, c’est la liberté de conscience", correct:true},
+        {text:"Non, une religion est obligatoire", correct:false},
+        {text:"Seulement si elle est française", correct:false},
+        {text:"Seulement si elle est majeure", correct:false},
+      ],
+      explain:"La liberté de conscience garantit le droit de croire, de ne pas croire et de changer de conviction."
+    },
+  ];
+
+  // ✅ Mélange global des réponses au démarrage (stable pendant la tentative)
+  function buildAllShuffles() {
+    return QUESTIONS.map(q => shuffle(q.answers));
+  }
+
+  const state = {
+    i: 0,
+    selected: Array(QUESTIONS.length).fill(null),
+    checked: Array(QUESTIONS.length).fill(false),
+    shuffledAnswers: buildAllShuffles(),
+  };
+
+  const el = {
+    counter: document.getElementById("counter"),
+    scoreLive: document.getElementById("scoreLive"),
+    bar: document.getElementById("bar"),
+    questionText: document.getElementById("questionText"),
+    answersForm: document.getElementById("answersForm"),
+    prevBtn: document.getElementById("prevBtn"),
+    checkBtn: document.getElementById("checkBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    feedback: document.getElementById("feedback"),
+    feedbackTitle: document.getElementById("feedbackTitle"),
+    feedbackExplain: document.getElementById("feedbackExplain"),
+    feedbackMore: document.getElementById("feedbackMore"),
+    summaryCard: document.getElementById("summaryCard"),
+    finalScore: document.getElementById("finalScore"),
+    restartBtn: document.getElementById("restartBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    resetTopBtn: document.getElementById("resetTopBtn"),
+    reviewBtn: document.getElementById("reviewBtn"),
+    reviewList: document.getElementById("reviewList")
+  };
+
+  function ensureShuffled(idx) { return state.shuffledAnswers[idx]; }
+  function isCorrect(idx) {
+    const shuffled = ensureShuffled(idx);
+    const chosen = state.selected[idx];
+    if (chosen === null) return false;
+    return shuffled[chosen]?.correct === true;
+  }
+  function score() {
+    let s = 0;
+    for (let k = 0; k < QUESTIONS.length; k++) {
+      if (state.checked[k] && isCorrect(k)) s++;
+    }
+    return s;
+  }
+  function correctIndex(idx) {
+    const shuffled = ensureShuffled(idx);
+    return shuffled.findIndex(a => a.correct);
+  }
+
+  
+  function applyAnswerClasses(idx){
+    const labels = [...el.answersForm.querySelectorAll("label.answer")];
+    const chosen = state.selected[idx];
+    const checked = state.checked[idx];
+    const cIdx = correctIndex(idx);
+
+    labels.forEach((lab, optIndex) => {
+      lab.classList.remove("selected","correct","wrong");
+      if (!checked && chosen === optIndex) lab.classList.add("selected");
+      if (checked){
+        if (optIndex === cIdx) lab.classList.add("correct");
+        if (chosen === optIndex && chosen !== cIdx) lab.classList.add("wrong");
+      }
+    });
+  }
+
+function render() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const shuffled = ensureShuffled(idx);
+
+    el.counter.textContent = `Question ${idx + 1} / ${QUESTIONS.length}`;
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.bar.style.width = `${((idx) / Math.max(1, QUESTIONS.length - 1)) * 100}%`;
+
+    el.questionText.textContent = q.q;
+    el.answersForm.innerHTML = "";
+
+    shuffled.forEach((ans, optIndex) => {
+      const id = `q${idx}_a${optIndex}`;
+
+      const label = document.createElement("label");
+      label.className = "answer";
+      label.setAttribute("for", id);
+
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.name = "answer";
+      input.id = id;
+      input.value = optIndex;
+      input.checked = (state.selected[idx] === optIndex);
+      input.disabled = state.checked[idx];
+
+      input.addEventListener("change", () => {
+        state.selected[idx] = optIndex;
+        
+        applyAnswerClasses(idx);
+el.checkBtn.disabled = false;
+        el.nextBtn.disabled = true;
+        hideFeedback();
+      });
+
+      const key = document.createElement("span");
+      key.className = "optkey";
+      key.textContent = (LETTERS[optIndex] ?? "").toString();
+
+      const span = document.createElement("span");
+      span.textContent = ans.text;
+
+      label.appendChild(input);
+      label.appendChild(key);
+      label.appendChild(span);
+      el.answersForm.appendChild(label);
+    });
+
+    el.prevBtn.disabled = (idx === 0);
+    el.checkBtn.disabled = (state.selected[idx] === null || state.checked[idx]);
+    el.nextBtn.disabled = !state.checked[idx];
+
+    if (state.checked[idx]) showFeedback();
+    else hideFeedback();
+  }
+
+  function showFeedback() {
+    const idx = state.i;
+    const q = QUESTIONS[idx];
+    const chosen = state.selected[idx];
+    const ok = isCorrect(idx);
+    cqSfx(ok ? 'correct' : 'wrong');
+
+    const cIdx = correctIndex(idx);
+    const correctLetter = LETTERS[cIdx] ?? "—";
+    const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+
+    el.feedback.className = "feedback " + (ok ? "good" : "bad");
+    el.feedback.style.display = "block";
+    el.feedbackTitle.textContent = ok ? "✅ Bonne réponse" : "❌ Mauvaise réponse";
+    el.feedbackExplain.textContent = q.explain;
+    el.feedbackMore.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter}`;
+  }
+
+  function hideFeedback() {
+    el.feedback.style.display = "none";
+    el.feedback.className = "feedback";
+    el.feedbackTitle.textContent = "";
+    el.feedbackExplain.textContent = "";
+    el.feedbackMore.textContent = "";
+  }
+
+  function check() {
+    const idx = state.i;
+    if (state.selected[idx] === null) return;
+
+    state.checked[idx] = true;
+    [...el.answersForm.querySelectorAll("input")].forEach(inp => inp.disabled = true);
+
+    
+
+    applyAnswerClasses(idx);
+showFeedback();
+    el.scoreLive.textContent = `Score : ${score()}`;
+    el.checkBtn.disabled = true;
+    el.nextBtn.disabled = false;
+
+    if (state.checked.every(Boolean)) showSummary();
+  }
+
+  function next() {
+    if (state.i < QUESTIONS.length - 1) {
+      state.i++;
+      render();
+    } else {
+      showSummary();
+    }
+  }
+
+  function prev() {
+    if (state.i > 0) {
+      state.i--;
+      render();
+    }
+  }
+
+  function showSummary() {
+    const s = score();
+    el.finalScore.textContent = `Score final : ${s} / ${QUESTIONS.length}`;
+    el.summaryCard.style.display = "block";
+    el.summaryCard.classList.remove("summary");
+    el.summaryCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    try { civiquizRecord(score(), QUESTIONS.length); } catch(e) {}
+
+  }
+
+  function restart() {
+    state.i = 0;
+    state.selected.fill(null);
+    state.checked.fill(false);
+    state.shuffledAnswers = buildAllShuffles(); // nouveau mélange au redémarrage
+    el.reviewList.style.display = "none";
+    el.reviewBtn.textContent = "Revoir les réponses";
+    el.summaryCard.style.display = "none";
+    hideFeedback();
+    render();
+  }
+
+  function resetQuiz() {
+    if (!confirm("Remettre le QCM à zéro ? (Toutes les réponses seront effacées)")) return;
+    restart();
+  }
+
+  function toggleReview() {
+    const isHidden = (el.reviewList.style.display === "none");
+    if (!isHidden) {
+      el.reviewList.style.display = "none";
+      el.reviewBtn.textContent = "Revoir les réponses";
+      return;
+    }
+
+    el.reviewList.innerHTML = "";
+    QUESTIONS.forEach((q, idx) => {
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const ok = state.checked[idx] && isCorrect(idx);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const badge = document.createElement("span");
+      badge.className = "badge " + (ok ? "ok" : "ko");
+      badge.textContent = ok ? "OK" : "À revoir";
+
+      const title = document.createElement("strong");
+      title.textContent = `Q${idx+1}. ${q.q}`;
+
+      meta.appendChild(badge);
+      meta.appendChild(title);
+
+      const chosen = state.selected[idx];
+      const cIdx = correctIndex(idx);
+
+      const chosenLetter = chosen !== null ? (LETTERS[chosen] ?? "—") : "—";
+      const correctLetter = LETTERS[cIdx] ?? "—";
+
+      const p = document.createElement("p");
+      p.style.margin = "8px 0 0";
+      p.textContent = `Ta réponse : ${chosenLetter} • Bonne réponse : ${correctLetter} — ${q.explain}`;
+
+      li.appendChild(meta);
+      li.appendChild(p);
+      el.reviewList.appendChild(li);
+    });
+
+    el.reviewList.style.display = "grid";
+    el.reviewBtn.textContent = "Masquer la revue";
+  }
+
+  el.checkBtn.addEventListener("click", check);
+  el.nextBtn.addEventListener("click", next);
+  el.prevBtn.addEventListener("click", prev);
+  el.restartBtn.addEventListener("click", restart);
+  el.resetBtn.addEventListener("click", resetQuiz);
+  el.resetTopBtn.addEventListener("click", resetQuiz);
+  el.reviewBtn.addEventListener("click", toggleReview);
+
+  // Navigation rapide
+  document.getElementById("homeTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("homeBtn")?.addEventListener("click", ()=>{ window.location.href = "../../index.html"; });
+  document.getElementById("moduleTopBtn")?.addEventListener("click", ()=>{ window.location.href = "../../csp/index.html"; });
+  document.getElementById("moduleBtn")?.addEventListener("click", ()=>{ window.location.href = "../../csp/index.html"; });
+
+  render();
+
+  function _cqTodayKey(){
+    const d=new Date();
+    const yyyy=d.getFullYear(), mm=String(d.getMonth()+1).padStart(2,'0'), dd=String(d.getDate()).padStart(2,'0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+  function _cqGetStore(){ try{ return JSON.parse(localStorage.getItem('civiquiz_store')||'{}'); } catch(e){ return {}; } }
+  function _cqSetStore(obj){ localStorage.setItem('civiquiz_store', JSON.stringify(obj)); }
+  function _cqBumpStreak(store){
+    const t=_cqTodayKey();
+    const last=store.lastPlayDate;
+    if(!last){ store.streak=1; store.lastPlayDate=t; return; }
+    if(last===t) return;
+    const y=new Date(); y.setDate(y.getDate()-1);
+    const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}-${String(y.getDate()).padStart(2,'0')}`;
+    store.streak = (last===yk) ? (store.streak||1)+1 : 1;
+    store.lastPlayDate=t;
+  }
+  function civiquizRecord(score, total){
+    const store=_cqGetStore();
+    store.xp = store.xp || 0;
+    store[CIVIQUIZ_LEVEL] = store[CIVIQUIZ_LEVEL] || {};
+    const mod = store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] || { attempts:0, bestScore:null, totalQuestions: total };
+    mod.attempts = (mod.attempts||0) + 1;
+    mod.totalQuestions = total;
+    mod.lastScore = score;
+    mod.lastAt = Date.now();
+    if(mod.bestScore==null || score > mod.bestScore) mod.bestScore = score;
+
+    store.xp += 10 + (2 * score);
+    _cqBumpStreak(store);
+    store[CIVIQUIZ_LEVEL][CIVIQUIZ_MODULE] = mod;
+    // V3: badges
+    cqUpdateBadgesLocal(store);
+    _cqSetStore(store);
+  }
+  function civiquizRecordMistakes() {
+    try {
+      const store = _cqGetStore();
+      store.mistakes = store.mistakes || [];
+      const existing = new Set(store.mistakes.map(m => m.id));
+      const now = Date.now();
+
+      for (let k = 0; k < QUESTIONS.length; k++) {
+        if (!state.checked[k]) continue;
+        const shuffled = ensureShuffled(k);
+        const chosen = state.selected[k];
+        const ok = (chosen !== null) && (shuffled[chosen]?.correct === true);
+        if (ok) continue;
+
+        const correct = shuffled.find(a => a.correct)?.text || "";
+        const chosenText = (chosen !== null ? (shuffled[chosen]?.text || "") : "");
+        const id = "CSP-principes-" + String(k+1).padStart(3,'0');
+
+        if (!existing.has(id)) {
+          store.mistakes.unshift({
+            id,
+            level: "CSP",
+            module: "principes",
+            q: QUESTIONS[k].q,
+            correct,
+            chosen: chosenText,
+            explain: QUESTIONS[k].explain || "",
+            at: now
+          });
+          existing.add(id);
+        }
+      }
+
+      store.mistakes = store.mistakes.slice(0, 250);
+      _cqSetStore(store);
+    } catch(e) {
+      console.warn("Mistakes record failed", e);
+    }
+  }
+
+
+  window.addEventListener('load', ()=>{
+    if(location.hash === '#reset'){
+      setTimeout(()=>{
+        try{
+          const btn=document.getElementById('resetTopBtn') || document.getElementById('resetBtn');
+          if(btn) btn.click();
+        }catch(e){}
+      }, 250);
+    }
+  });
+
+</script>
+</body>
+</html>

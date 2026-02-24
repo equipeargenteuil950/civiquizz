@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>CiviQuiz — Révision des erreurs</title>
+<link href="./assets/style.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="site">
+<div class="wrap">
+<div class="brand">
+<div class="logo">CQ</div>
+<div>
+<h1>CiviQuiz — Révision</h1>
+<p>Mes erreurs • Re-jouer en mode “révision” • Nettoyer l’historique</p>
+</div>
+</div>
+<nav class="top">
+<a href="./index.html">Accueil</a>
+<a href="./exam.html">Mode Examen</a>
+<a href="./bank.html">Banque</a>
+<button class="btn secondary pill lang" id="langToggle" type="button" aria-label="Langue">FR</button>
+</nav>
+</div>
+</header>
+<main>
+<div class="wrap">
+<div class="card">
+<h2>Mes erreurs</h2>
+<div class="row">
+<span class="pill">❌ À revoir : <strong id="mistakeCount">0</strong></span>
+<span class="pill">🏅 Badges : <strong data-kpi="badges">0</strong></span>
+<div class="spacer"></div>
+<button class="btn" id="startReviewBtn" type="button">Réviser (tirage sur mes erreurs)</button>
+<button class="btn secondary" id="clearBtn" type="button">Vider</button>
+</div>
+<p class="help" style="margin-top:10px">La révision pioche dans tes questions ratées (CR/CSP confondus), puis te propose une correction immédiate.</p>
+</div>
+<div class="card" id="reviewQuizCard" style="margin-top:14px; display:none">
+<div class="row">
+<span class="pill" id="counter">Question 1</span>
+<span class="pill" id="scoreLive">Score : 0</span>
+<div class="spacer"></div>
+<button class="btn secondary" id="quitBtn" type="button">Quitter</button>
+</div>
+<div class="progress" style="margin-top:12px"><div id="bar"></div></div>
+<h2 style="margin-top:14px">Question</h2>
+<div class="question" id="questionText"></div>
+<form class="answers" id="answersForm"></form>
+<div class="row" style="margin-top:14px">
+<button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+<div class="spacer"></div>
+<button class="btn" disabled="" id="checkBtn" type="button">Valider</button>
+<button class="btn secondary" disabled="" id="nextBtn" type="button">Suivant →</button>
+</div>
+<div aria-live="polite" class="feedback" id="feedback" role="status">
+<div class="title" id="feedbackTitle"></div>
+<p class="explain" id="feedbackExplain"></p>
+<p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+</div>
+</div>
+<div class="card" id="doneCard" style="margin-top:14px; display:none">
+<h2>Révision terminée</h2>
+<p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+<div class="btnrow">
+<button class="btn" id="againBtn" type="button">Refaire une session</button>
+<a class="btn secondary" href="./bank.html">Banque</a>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>Historique (aperçu)</h2>
+<ul class="list" id="mistakeList"></ul>
+</div>
+</div>
+</main>
+<script src="./assets/bank-data.js"></script>
+<script src="./assets/app.js"></script>
+<script src="./assets/review.js"></script>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item" data-nav="home">🏠<span>Accueil</span></a>
+  <a href="cr/index.html" class="nav-item" data-nav="cr">🟦<span>CR</span></a>
+  <a href="csp/index.html" class="nav-item" data-nav="csp">🟩<span>CSP</span></a>
+  <a href="exam.html" class="nav-item" data-nav="exam">⏱️<span>Examen</span></a>
+  <a href="bank.html" class="nav-item" data-nav="bank">🗂️<span>Banque</span></a>
+  <a href="badges.html" class="nav-item" data-nav="badges">🏆<span>Badges</span></a>
+  <a href="review.html" class="nav-item" data-nav="review">🧠<span>Erreurs</span></a>
+</nav>
+
+</body>
+</html>

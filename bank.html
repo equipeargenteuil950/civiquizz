@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>CiviQuiz — Banque de questions</title>
+<link href="./assets/style.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="site">
+<div class="wrap">
+<div class="brand">
+<div class="logo">CQ</div>
+<div>
+<h1>CiviQuiz — Banque</h1>
+<p>Recherche + filtres • CR/CSP • Modules • Aperçu des explications</p>
+</div>
+</div>
+<nav class="top">
+<a href="./index.html">Accueil</a>
+<a href="./exam.html">Mode Examen</a>
+<a href="./review.html">Révision</a>
+<button class="btn secondary pill lang" id="langToggle" type="button" aria-label="Langue">FR</button>
+</nav>
+</div>
+</header>
+<main>
+<div class="wrap">
+<div class="card">
+<h2>Filtres</h2>
+<div class="grid cols3">
+<div class="field">
+<label>Niveau</label>
+<select id="levelSel">
+<option value="BOTH">CR + CSP</option>
+<option value="CR">CR</option>
+<option value="CSP">CSP</option>
+</select>
+</div>
+<div class="field">
+<label>Module</label>
+<select id="moduleSel">
+<option value="ALL">Tous</option>
+</select>
+</div>
+<div class="field">
+<label>Recherche</label>
+<input id="qSearch" placeholder="Tape un mot (ex: laïcité, vote, euro…)" type="search"/>
+</div>
+</div>
+<div class="row" style="margin-top:12px">
+<span class="pill">📚 Questions : <strong id="countTxt">—</strong></span>
+<div class="spacer"></div>
+<button class="btn secondary" id="onlyWrongBtn" type="button">Afficher seulement mes erreurs</button>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<h2>Liste</h2>
+<ul class="list" id="bankList"></ul>
+</div>
+</div>
+</main>
+<script src="./assets/bank-data.js"></script>
+<script src="./assets/app.js"></script>
+<script src="./assets/bank.js"></script>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item" data-nav="home">🏠<span>Accueil</span></a>
+  <a href="cr/index.html" class="nav-item" data-nav="cr">🟦<span>CR</span></a>
+  <a href="csp/index.html" class="nav-item" data-nav="csp">🟩<span>CSP</span></a>
+  <a href="exam.html" class="nav-item" data-nav="exam">⏱️<span>Examen</span></a>
+  <a href="bank.html" class="nav-item" data-nav="bank">🗂️<span>Banque</span></a>
+  <a href="badges.html" class="nav-item" data-nav="badges">🏆<span>Badges</span></a>
+  <a href="review.html" class="nav-item" data-nav="review">🧠<span>Erreurs</span></a>
+</nav>
+
+</body>
+</html>

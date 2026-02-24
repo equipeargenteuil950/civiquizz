@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>CiviQuiz — Mode Examen</title>
+<link href="./assets/style.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="site">
+<div class="wrap">
+<div class="brand">
+<div class="logo">CQ</div>
+<div>
+<h1>CiviQuiz — Mode Examen</h1>
+<p>Questions tirées au hasard • Timer • Score • Explications</p>
+</div>
+</div>
+<nav class="top">
+<a href="./index.html">Accueil</a>
+<a href="./bank.html">Banque</a>
+<a href="./review.html">Révision</a>
+<button class="btn secondary pill lang" id="langToggle" type="button" aria-label="Langue">FR</button>
+</nav>
+</div>
+</header>
+<main>
+<div class="wrap">
+<div class="grid cols2">
+<div class="card" id="setupCard">
+<h2>Paramètres</h2>
+<div class="field">
+<label>Niveau</label>
+<select id="levelSel">
+<option value="BOTH">CR + CSP</option>
+<option value="CR">CR uniquement</option>
+<option value="CSP">CSP uniquement</option>
+</select>
+</div>
+<div class="field">
+<label>Modules</label>
+<div class="chips" id="moduleChips"></div>
+<p class="help">Astuce : laisse tout coché pour un examen “mix”.</p>
+</div>
+<div class="grid cols3" style="margin-top:10px">
+<div class="field">
+<label>Questions</label>
+<select id="countSel">
+<option value="10">10</option>
+<option selected="" value="20">20</option>
+<option value="30">30</option>
+<option value="40">40</option>
+<option value="50">50</option>
+</select>
+</div>
+<div class="field">
+<label>Timer</label>
+<select id="timerSel">
+<option selected="" value="0">Sans timer</option>
+<option value="10">10 min</option>
+<option value="15">15 min</option>
+<option value="20">20 min</option>
+<option value="30">30 min</option>
+</select>
+</div>
+<div class="field">
+<label>Type</label>
+<select id="presetSel">
+<option selected value="normal">Entraînement</option>
+<option value="weak">Travailler mes faiblesses</option>
+<option value="daily">Défi du jour (10 questions)</option>
+<option value="sim">Simulation officielle</option>
+</select>
+</div>
+<div class="field">
+<label>Correction</label>
+<select id="modeSel">
+<option selected="" value="end">À la fin</option>
+<option value="instant">Immédiate</option>
+</select>
+</div>
+</div>
+<div class="btnrow" style="margin-top:12px">
+<button class="btn" id="startBtn" type="button">Démarrer l'examen</button>
+<button class="btn secondary" id="seedBtn" title="Nouveau tirage" type="button">Nouveau tirage</button>
+</div>
+<div class="kpi" style="margin-top:12px">
+<span class="pill">🔥 Série : <strong data-kpi="streak">0</strong> jours</span>
+<span class="pill">⭐ XP : <strong data-kpi="xp">0</strong></span>
+</div>
+</div>
+</div>
+<div class="quiz-hero" id="examHero" style="margin-top:14px; display:none">
+  <div class="hero-inner">
+    <div class="hero-badge" id="heroBadge">⚡</div>
+    <div>
+      <h2 class="hero-title" id="heroTitle">Mode Examen</h2>
+      <p class="hero-sub" id="heroSub">Questions tirées au hasard • Timer • Score</p>
+    </div>
+    <div class="hero-chips">
+      <div class="hero-chip">⏱️ <strong id="heroTime">00:00</strong></div>
+      <div class="hero-chip">🎯 <strong id="heroMeta">0/0</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="examCard" style="margin-top:14px; display:none">
+<div class="row">
+<span class="pill" id="counter">Question 1</span>
+<span class="pill" id="scoreLive">Score : 0</span>
+<span class="pill" id="timerPill" style="display:none">⏱ <strong id="timerText">00:00</strong></span>
+<div class="spacer"></div>
+<button class="btn secondary" id="quitBtn" type="button">Quitter</button>
+</div>
+<div aria-label="Progression" class="progress" style="margin-top:12px">
+<div id="bar"></div>
+</div>
+<h2 style="margin-top:14px">Question</h2>
+<div class="question" id="questionText"></div>
+<form class="answers" id="answersForm"></form>
+<div class="row" style="margin-top:14px">
+<button class="btn secondary" id="prevBtn" type="button">← Précédent</button>
+<div class="spacer"></div>
+<button class="btn" disabled="" id="checkBtn" type="button">Valider</button>
+<button class="btn secondary" disabled="" id="nextBtn" type="button">Suivant →</button>
+</div>
+<div aria-live="polite" class="feedback" id="feedback" role="status">
+<div class="title" id="feedbackTitle"></div>
+<p class="explain" id="feedbackExplain"></p>
+<p class="small" id="feedbackMore" style="margin:8px 0 0;"></p>
+</div>
+</div>
+<div class="card" id="resultCard" style="margin-top:14px; display:none">
+<h2>Résultat examen</h2>
+<p id="finalScore" style="margin:6px 0 12px; font-weight:800"></p>
+<div class="btnrow">
+<button class="btn" id="againBtn" type="button">Recommencer</button>
+<a class="btn secondary" href="./review.html">Réviser mes erreurs</a>
+<a class="btn secondary" href="./bank.html">Ouvrir la banque</a>
+</div>
+<ul class="list" id="reviewList" style="margin-top:12px; display:none"></ul>
+</div>
+</div>
+</main>
+<script src="./assets/bank-data.js"></script>
+<script src="./assets/app.js"></script>
+<script src="./assets/exam.js?v=6.1"></script>
+
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item" data-nav="home">🏠<span>Accueil</span></a>
+  <a href="cr/index.html" class="nav-item" data-nav="cr">🟦<span>CR</span></a>
+  <a href="csp/index.html" class="nav-item" data-nav="csp">🟩<span>CSP</span></a>
+  <a href="exam.html" class="nav-item" data-nav="exam">⏱️<span>Examen</span></a>
+  <a href="bank.html" class="nav-item" data-nav="bank">🗂️<span>Banque</span></a>
+  <a href="badges.html" class="nav-item" data-nav="badges">🏆<span>Badges</span></a>
+  <a href="review.html" class="nav-item" data-nav="review">🧠<span>Erreurs</span></a>
+</nav>
+
+</body>
+</html>
